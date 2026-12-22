@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blechphysik</title><meta name="description" content="Austrian and Bavarian brass, simulated from lips, air and metal.">
+<style>
+:root{--paper:#e6ece9;--sheet:#f3f6f4;--ink:#14302c;--soft:#51675f;--line:#b7c5be;--brass:#a87818;--brassfill:#e2c47a;--loden:#2e5545;--on:#f3f6f4;--hi:#c2412f;--lo:#2667a5;
+--draw:"DIN Alternate","Bahnschrift","DIN 1451","Roboto Condensed","Arial Narrow",sans-serif;--body:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--paper:#14231f;--sheet:#1c2f2a;--ink:#e4ece8;--soft:#a3b7af;--line:#3a5049;--brass:#d9ab4c;--brassfill:#6f5520;--loden:#8fc0a9;--on:#14231f;--hi:#f07a66;--lo:#74b0ea;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+main,header{max-width:1040px;margin:0 auto;padding:0 16px}header{padding-top:20px}
+h1{font:700 34px/1 var(--draw);margin:0;letter-spacing:.01em}h2{font:700 21px/1.2 var(--draw);margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}.sub{color:var(--soft);margin-top:6px}
+label{display:block;font-size:15px}select,input,button{font:inherit;color:inherit}
+select,input[type=number]{background:var(--sheet);border:1px solid var(--line);border-radius:3px;padding:9px 10px;min-height:44px;max-width:100%}
+button{background:none;border:1px solid var(--ink);border-radius:3px;padding:8px 14px;min-height:44px;cursor:pointer}button.main{background:var(--loden);border-color:var(--loden);color:var(--on);font-weight:600}
+.btn{display:inline-block;padding:10px 16px;border-radius:3px;background:var(--loden);color:var(--on);font-weight:600;text-decoration:none}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}input[type=range]{width:100%;accent-color:var(--brass);height:32px;margin:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}.bar>*{flex:0 1 auto}.grow{flex:1 1 220px!important}
+#stage{border-top:2px solid var(--ink);margin:0 0 22px}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0 3px;min-height:0;position:relative}
+.row[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:inset 4px 0 var(--brass)}.row .cap{display:flex;gap:10px;justify-content:space-between;padding:0 8px;font-size:15px}
+.row b{font-family:var(--draw);font-size:17px}.row .now{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}.row canvas{display:block;width:100%;height:46px;margin-top:-4px}
+[role=tablist]{display:flex;border-bottom:2px solid var(--ink);margin-bottom:16px}[role=tab]{flex:1 1 0;border:0;border-radius:0;padding:8px 2px;font:700 17px var(--draw);color:var(--soft)}
+[role=tab][aria-selected=true]{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 28px}.val{float:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+#rollbox{border:1px solid var(--line);background:var(--sheet);touch-action:none}#roll{display:block;width:100%;height:290px}
+.plot{display:block;width:100%;background:var(--sheet);border:1px solid var(--line)}
+.note{color:var(--soft);font-size:15px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}dt{color:var(--soft)}dd{margin:0;font-variant-numeric:tabular-nums}
+#dock{--db:#14302c;--dt:#eaf0ed;position:fixed;left:0;right:0;bottom:0;background:var(--db);color:var(--dt);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+#dock>div{max-width:1040px;margin:0 auto;display:flex;gap:12px;align-items:center}#dock button{border-color:var(--dt);min-width:84px;font-weight:600}#dock input{accent-color:#e2c47a}
+#time{font-variant-numeric:tabular-nums;min-width:92px;text-align:right;font-size:15px}#msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--brassfill);color:var(--ink);padding:12px 14px;border-radius:3px;z-index:6}
+progress{width:100%;height:14px;accent-color:var(--loden)}audio{width:100%;margin:10px 0}[hidden]{display:none!important}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+details{margin:16px 0;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font:700 17px var(--draw);min-height:32px}li{margin-bottom:6px}
+</style></head><body>
+<header><h1>Blechphysik</h1><p class="sub">Brass from Austria and Bavaria, computed from lips, air and metal. No samples and no oscillators.</p>
+<div class="bar"><label class="grow">Piece<br><select id="piece" style="width:100%"></select></label><button id="open">Open MIDI</button><input type="file" id="file" accept=".mid,.midi,.json,audio/midi" hidden></div></header>
+<main>
+<section id="stage" aria-label="Instruments, straightened out and drawn to the same length scale"></section>
+<div role="tablist" aria-label="Settings"></div>
+<section id="p-score" role="tabpanel" aria-labelledby="t-score">
+ <div class="bar"><label>Tempo<br><input type="number" id="bpm" min="20" max="300" style="width:92px"></label><label>Grid<br><select id="snap"><option value="1">1/4</option><option value=".5" selected>1/8</option><option value=".25">1/16</option><option value=".3333333">Triplet</option></select></label>
+ <button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="undo">Undo</button></div>
+ <div id="rollbox"><canvas id="roll" tabindex="0" aria-label="Note editor. Arrow keys move the selected note, Delete removes it."></canvas></div>
+ <p class="note" id="rollhelp" style="margin-top:8px">Tap an empty spot to add a note. Tap a note to select it, then drag it, or drag its right end. Drag the background to scroll.</p>
+ <div class="bar" id="notebar" hidden><label class="grow">Loudness <span class="val" id="nvv"></span><input type="range" id="nv" min="0" max="1" step=".01"></label><button id="nslur" aria-pressed="false">Slur from previous</button><button id="ndel">Delete note</button></div>
+ <div class="bar"><button id="addtrack">Add player</button><button id="deltrack">Remove player</button><button id="save">Save score</button></div>
+</section>
+<section id="p-air" role="tabpanel" aria-labelledby="t-air" hidden>
+ <div class="bar" id="presets"></div><div class="grid" id="airctl"></div><dl id="airout"></dl>
+</section>
+<section id="p-ins" role="tabpanel" aria-labelledby="t-ins" hidden>
+ <div class="grid"><label>Instrument<br><select id="iins" style="width:100%"></select></label><label>Material<br><select id="imat" style="width:100%"></select></label>
+ <label>Level <span class="val" id="igv"></span><input type="range" id="ig" min="0" max="1.5" step=".01"></label><label>Seat, left to right <input type="range" id="ipan" min="-1" max="1" step=".01"></label></div>
+ <div class="bar"><button id="mute" aria-pressed="false">Mute</button><button id="solo" aria-pressed="false">Solo</button><button id="natural">Play natural series</button></div>
+ <h2>Air column</h2><canvas id="big" class="plot" style="height:170px"></canvas><p class="note" id="bigcap" style="margin-top:6px"></p>
+ <h2>Input impedance at the mouthpiece</h2><canvas id="imp" class="plot" style="height:210px"></canvas>
+ <p class="note" style="margin-top:6px">Peaks are the pitches the tube supports. Dashed lines mark the equal-tempered notes the player aims for, which sound slightly above the peaks. The curve follows the valves being pressed.</p><dl id="iout"></dl>
+</section>
+<section id="p-ren" role="tabpanel" aria-labelledby="t-ren" hidden>
+ <p>The high-detail render uses a grid up to four times finer and a closer model of friction and heat loss at the walls. It runs in the background, one player per processor core.</p>
+ <div class="bar"><label>Detail<br><select id="q"><option value="high">High</option><option value="ultra">Ultra, about 3× slower</option></select></label><button class="main" id="render">Render piece</button><button id="cancel" hidden>Cancel</button></div>
+ <progress id="prog" max="1" value="0" hidden></progress><p class="note" id="rstat" aria-live="polite"></p><audio id="aud" controls hidden></audio><div class="bar"><a id="dl" class="btn" hidden>Download WAV</a></div>
+</section>
+<details><summary>What is simulated, and what is simplified</summary><ul>
+<li><b>Lips:</b> a mass on a spring with damping, pushed open by breath pressure. Raising a note means tightening the spring. The note itself emerges from lips and air column together.</li>
+<li><b>Air column:</b> one-dimensional compressible flow along the real bore, including the steepening of loud waves that makes brass sound brassy.</li>
+<li><b>Losses:</b> friction and heat exchange in the thin layer of air at the wall.</li>
+<li><b>Air:</b> sound speed, density and viscosity follow from temperature, vapour, CO₂ from the breath and air pressure. The air cools along the tube.</li>
+<li><b>Turbulence:</b> resolving eddies would need a supercomputer. The jet through the lips gets noise that grows with its Reynolds number, and the throat gets a pressure loss. The noise level is an estimate, not a measurement.</li>
+<li><b>Metal:</b> stiffness and thermal expansion are included. Real walls change the sound very little, so expect tiny differences unless you turn up the exaggeration.</li>
+<li><b>Bends</b> in the tube and sound waves across the bell are left out.</li>
+<li><b>Bores:</b> bore and bell sizes are typical of rotary instruments sold in Austria and Bavaria. The taper between them was computed so the resonances line up. They are not copies of particular models.</li>
+<li><b>Player:</b> a virtual musician with practised lip settings for each note, who also listens and corrects. Turn the ear off to hear what the physics does alone.</li></ul></details>
+</main>
+<div id="dock"><div><button id="play">Play</button><input type="range" id="pos" min="0" max="1" step=".001" value="0" aria-label="Position"><span id="time">0:00 / 0:00</span></div></div>
+<div id="msg" role="status" hidden></div>
+<script>/*CORE*/</script><script>/*RUNTIME*/</script><script>/*SCORES*/</script>
+<script>const WASM=Uint8Array.from(atob("/*WASM*/"),c=>c.charCodeAt(0));</script>
+<script>/*APP*/</script></body></html>
