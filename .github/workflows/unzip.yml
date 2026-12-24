@@ -16,10 +16,12 @@ jobs:
       - name: Clone, extract, and push
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          git clone "https://x-access-token:${GH_TOKEN}@https://github.com{{ github.repository }}.git" repo
+          git clone "https://x-access-token:${GH_TOKEN}@https://github.com{REPO}.git" repo
           cd repo
-          git checkout "${{ github.ref_name }}"
+          git checkout "${BRANCH}"
 
           find . -name "*.zip" -not -path "./.git/*" | while read -r zipfile; do
             dir=$(dirname "$zipfile")
