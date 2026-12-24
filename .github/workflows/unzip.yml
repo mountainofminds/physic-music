@@ -1,0 +1,34 @@
+name: Auto-Unzip Uploaded Archives
+
+on:
+  push:
+    paths:
+      - '**.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract and clean up zip files
+        run: |
+          find . -name "*.zip" -not -path "./.git/*" | while read -r zipfile; do
+            dir=$(dirname "$zipfile")
+            unzip -o "$zipfile" -d "$dir"
+            rm "$zipfile"
+          done
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add .
+          if ! git diff --staged --quiet; then
+            git commit -m "Extract uploaded zip archive"
+            git push
+          fi
