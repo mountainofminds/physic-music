@@ -24,10 +24,20 @@ jobs:
           cd repo
           git checkout "${BRANCH}"
 
+          shopt -s dotglob nullglob
           find . -name "*.zip" -not -path "./.git/*" | while read -r zipfile; do
             dir=$(dirname "$zipfile")
-            unzip -o "$zipfile" -d "$dir"
+            tmpdir=$(mktemp -d)
+            unzip -o "$zipfile" -d "$tmpdir"
             rm "$zipfile"
+
+            items=("$tmpdir"/*)
+            if [ ${#items[@]} -eq 1 ] && [ -d "${items[0]}" ]; then
+              cp -rf "${items[0]}"/* "$dir"/
+            else
+              cp -rf "$tmpdir"/* "$dir"/
+            fi
+            rm -rf "$tmpdir"
           done
 
           git config user.name "github-actions[bot]"
