@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>physic-music</title><meta name="description" content="Voices, piano, organ, strings, percussion, brass and woodwinds, simulated from bodies, tension, wood, metal, skin and air.">
+<style>
+:root{--paper:#e6ece9;--sheet:#f3f6f4;--ink:#14302c;--soft:#51675f;--line:#b7c5be;--brass:#a87818;--brassfill:#e2c47a;--loden:#2e5545;--on:#f3f6f4;--hi:#c2412f;--lo:#2667a5;
+--draw:"DIN Alternate","Bahnschrift","DIN 1451","Roboto Condensed","Arial Narrow",sans-serif;--body:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--paper:#14231f;--sheet:#1c2f2a;--ink:#e4ece8;--soft:#a3b7af;--line:#3a5049;--brass:#d9ab4c;--brassfill:#6f5520;--loden:#8fc0a9;--on:#14231f;--hi:#f07a66;--lo:#74b0ea;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+main,header{max-width:1040px;margin:0 auto;padding:0 16px}header{padding-top:20px}
+h1{font:700 34px/1 var(--draw);margin:0;letter-spacing:.01em}h2{font:700 21px/1.2 var(--draw);margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}.sub{color:var(--soft);margin-top:6px}
+label{display:block;font-size:15px}select,input,button{font:inherit;color:inherit}
+select,input[type=number]{background:var(--sheet);border:1px solid var(--line);border-radius:3px;padding:9px 10px;min-height:44px;max-width:100%}
+button{background:none;border:1px solid var(--ink);border-radius:3px;padding:8px 14px;min-height:44px;cursor:pointer}button.main{background:var(--loden);border-color:var(--loden);color:var(--on);font-weight:600}
+.btn{display:inline-block;padding:10px 16px;border-radius:3px;background:var(--loden);color:var(--on);font-weight:600;text-decoration:none}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}input[type=range]{width:100%;accent-color:var(--brass);height:32px;margin:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}.bar>*{flex:0 1 auto}.grow{flex:1 1 220px!important}
+#stage{border-top:2px solid var(--ink);margin:0 0 22px}
+.line{position:relative;min-width:0}.line .row{padding-right:58px}.line.off .row{opacity:.4}
+.sw{position:absolute;right:0;top:50%;transform:translateY(-50%);width:52px;height:44px;min-height:0;padding:0;border:0;background:none}
+.sw::before{content:"";position:absolute;left:6px;top:11px;width:38px;height:20px;border:1.5px solid var(--ink);border-radius:11px;background:none}
+.sw::after{content:"";position:absolute;left:10px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.sw[aria-checked=true]::before{background:var(--ink)}.sw[aria-checked=true]::after{left:28px;background:var(--sheet)}
+.quick{padding:6px 8px 12px;background:var(--sheet);border-bottom:1px solid var(--line);grid-column:1/-1}.quick .bar{margin:0}
+.part{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:4px 58px 4px 0;margin-top:4px}.part select{width:100%}.part.off>span,.part.off select{opacity:.45}.quick label select{width:100%}.part.one{grid-template-columns:1fr;min-height:44px}textarea{font:inherit;color:inherit;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 10px;resize:vertical}.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0}.knobs button{padding:6px 8px;font-size:15px}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0 3px;min-height:0;position:relative}
+.row[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:inset 4px 0 var(--brass)}.row .cap{display:flex;gap:10px;justify-content:space-between;padding:0 8px;font-size:15px}
+.row b{font-family:var(--draw);font-size:17px}.row .now{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}.row canvas{display:block;width:100%;height:46px;margin-top:-4px}.tight .row{padding:4px 54px 2px 0}.tight .row canvas{height:32px;margin-top:-3px}
+[role=tablist]{display:flex;border-bottom:2px solid var(--ink);margin-bottom:16px}[role=tab]{flex:1 1 0;border:0;border-radius:0;padding:8px 2px;font:700 clamp(14px,4.1vw,17px) var(--draw);color:var(--soft)}
+[role=tab][aria-selected=true]{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 28px}.val{float:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+#rollbox{border:1px solid var(--line);background:var(--sheet);touch-action:none}#roll{display:block;width:100%;height:290px}
+.plot{display:block;width:100%;background:var(--sheet);border:1px solid var(--line)}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:-4px}.note{color:var(--soft);font-size:15px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}dt{color:var(--soft)}dd{margin:0;font-variant-numeric:tabular-nums}
+#dock{--db:#14302c;--dt:#eaf0ed;position:fixed;left:0;right:0;bottom:0;background:var(--db);color:var(--dt);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+#dock>div{max-width:1040px;margin:0 auto;display:flex;gap:12px;align-items:center}#dock button{border-color:var(--dt);min-width:84px;font-weight:600}#dock input{accent-color:#e2c47a}
+#time{font-variant-numeric:tabular-nums;min-width:92px;text-align:right;font-size:15px}#msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--brassfill);color:var(--ink);padding:12px 14px;border-radius:3px;z-index:6}
+progress{width:100%;height:14px;accent-color:var(--loden)}audio{width:100%;margin:10px 0}[hidden]{display:none!important}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){#stage.tight{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.tight .row b{font-size:15px}.tight .row .now{display:none}}
+details{margin:16px 0;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font:700 17px var(--draw);min-height:32px}li{margin-bottom:6px}
+</style></head><body>
+<header><h1>physic-music</h1><p class="sub">Voices, piano, organ, strings, drums, brass and woodwinds, computed from muscle, tension, wood, metal, skin and air. No samples and no oscillators.</p>
+<div class="bar"><label class="grow">Piece<br><select id="piece" style="width:100%"></select></label><button id="open">Open MIDI</button><input type="file" id="file" accept=".mid,.midi,.json,audio/midi" hidden></div></header>
+<main>
+<section id="stage" aria-label="Players. Tubes are straightened out and share one length scale."></section>
+<div role="tablist" aria-label="Settings"></div>
+<section id="p-score" role="tabpanel" aria-labelledby="t-score">
+ <div class="bar"><label>Tempo<br><input type="number" id="bpm" min="20" max="300" style="width:92px"></label><label>Grid<br><select id="snap"><option value="1">1/4</option><option value=".5" selected>1/8</option><option value=".25">1/16</option><option value=".3333333">Triplet</option></select></label>
+ <button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="undo">Undo</button></div>
+ <div id="rollbox"><canvas id="roll" tabindex="0" aria-label="Note editor. Arrow keys move the selected note, Delete removes it."></canvas></div>
+ <p class="note" id="rollhelp" style="margin-top:8px">Tap an empty spot to add a note. Plucked and struck instruments, piano and organ take chords. Tap a note to select it, then drag it, or drag its right end. Drag the background to scroll.</p>
+ <div class="bar" id="notebar" hidden><label class="grow">Loudness <span class="val" id="nvv"></span><input type="range" id="nv" min="0" max="1" step=".01"></label><label class="grow" id="nwl" hidden><span id="nwt">Tongue, low to high</span><input type="range" id="nw" min="0" max="1" step=".01"></label><label class="grow" id="ngl" hidden>Voice in the drone<input type="range" id="ng" min="0" max=".5" step=".01"></label><label id="nxl" hidden>Technique<select id="nx"></select></label><button id="nslur" aria-pressed="false">Slur from previous</button><button id="nz" aria-pressed="false" hidden>Plucked</button><button id="ndel">Delete note</button></div>
+ <div class="bar"><button id="addtrack">Add player</button><button id="deltrack">Remove player</button><button id="save">Save score</button></div>
+</section>
+<section id="p-mus" role="tabpanel" aria-labelledby="t-mus" hidden>
+ <p>The score says which notes. The musician decides how: where a phrase breathes, which note carries it, how softly a finger lets go. The written notes stay as they are.</p>
+ <div class="grid"><label>For<br><select id="mfor" style="width:100%"></select></label><label>Who is playing<br><select id="mstyle" style="width:100%"></select></label></div>
+ <p class="note" id="mabout" style="margin-top:8px"></p>
+ <canvas id="mcurve" class="plot" style="height:170px" role="img" aria-label="Tempo and loudness over the whole piece"></canvas><p class="note" id="mcap" style="margin-top:6px"></p>
+ <div class="grid" id="msliders"></div>
+ <div class="bar"><label class="grow">Tuning<br><select id="mtune" style="width:100%"></select></label><button id="mtake">Play it another time</button></div>
+</section>
+<section id="p-air" role="tabpanel" aria-labelledby="t-air" hidden>
+ <div class="bar" id="presets"></div><div class="grid" id="airctl"></div><dl id="airout"></dl>
+</section>
+<section id="p-ins" role="tabpanel" aria-labelledby="t-ins" hidden>
+ <div class="grid"><label>Instrument<br><select id="iins" style="width:100%"></select></label><label>Material<br><select id="imat" style="width:100%"></select></label>
+ <label>Level <span class="val" id="igv"></span><input type="range" id="ig" min="0" max="1.5" step=".01"></label><label>Seat, left to right<input type="range" id="ipan" min="-1" max="1" step=".01"></label><label>Seat, front to back <span class="val" id="idv"></span><input type="range" id="idep" min="1" max="15" step=".5"></label></div>
+ <div class="bar"><button id="mute" aria-pressed="false">Mute</button><button id="solo" aria-pressed="false">Solo</button><button id="natural">Play natural series</button></div>
+ <div id="who" hidden><h2 id="whoh">Who is singing</h2><div class="grid" id="whoctl"></div><p class="note" id="whosum" style="margin-top:8px"></p><div class="bar"><button id="whotry">Listen</button><button id="whoreset">Back to the usual singer</button></div></div>
+ <h2 id="bigh">Air column</h2><canvas id="big" class="plot" style="height:170px"></canvas><p class="note" id="bigcap" style="margin-top:6px"></p>
+ <h2 id="imph">Input impedance</h2><canvas id="imp" class="plot" style="height:210px"></canvas>
+ <p class="note" id="impn" style="margin-top:6px"></p><dl id="iout"></dl>
+</section>
+<section id="p-ren" role="tabpanel" aria-labelledby="t-ren" hidden>
+ <p>The high-detail render uses finer grids, closer models of friction and heat loss, and more vibration patterns for bodies, drums and cymbals. It runs in the background, one player per processor core.</p>
+ <div class="bar"><label>Detail<br><select id="q"><option value="high">High</option><option value="ultra">Ultra, about 3× slower</option></select></label><button class="main" id="render">Render piece</button><button id="cancel" hidden>Cancel</button></div>
+ <progress id="prog" max="1" value="0" hidden></progress><p class="note" id="rstat" aria-live="polite"></p><audio id="aud" controls hidden></audio><div class="bar"><a id="dl" class="btn" hidden>Download WAV</a></div>
+</section>
+<details><summary>What is simulated, and what is simplified</summary><ul>
+<li><b>Lips</b> (brass, didgeridoo): a mass on a spring with damping, pushed open by breath pressure. Raising a note means tightening the spring.</li>
+<li><b>Reeds</b> (clarinet, oboe, bassoon): a springy blade that the breath pushes shut. The pitch comes from the tube, and the lips only shade it.</li>
+<li><b>Air jet</b> (flute, recorder): the jet takes time to cross the mouth hole, wavers with the sound in the tube and blows alternately into and out of it. Blowing harder jumps to the next register, as on the real instrument.</li>
+<li><b>Mouth cavity</b> (didgeridoo): a second tube behind the lips. Raising the tongue moves its resonances and carves vowels into the drone. Singing into the drone adds sum and difference tones.</li>
+<li><b>Tone holes:</b> each is a short side tube with its own radiation. There is one hole per semitone, placed by an optimiser. Real key systems, cross-fingerings and undercut holes are simpler or missing here.</li>
+<li><b>Bow</b> (violin, viola, cello, double bass): friction that grips when the string moves along with the hair and slips when it does not. The round kink running along the string, the pitch and even the scratch at the start come out of that.</li>
+<li><b>Strings:</b> each has tension, mass, stiffness and its own losses, computed at up to a few hundred points. A finger, a pick or a hammer pushes it at one spot. Steel, gut and nylon react differently to heat and humidity. The strings of one instrument excite each other through the bridge.</li>
+<li><b>Voices:</b> lung pressure pushes two coupled masses per vocal cord apart, the airflow and their own spring pull them back together. In high notes only the thin edge of the cords swings, which gives head voice. The puffs of air run through a tube of about 25 to 50 slices whose width is set by throat, tongue, teeth and lips, with soft walls that give way a little, two small pockets beside the voice box and the nose as a side branch. A narrow passage makes the air hiss, a closed one makes a stop. Age, height, sex and build set the length of the throat and of the cords. Training lowers the voice box, which gives the ring near 3 kHz. These links are averages from the literature, real people differ more.</li>
+<li><b>Moisture:</b> the cords are covered with a wet film. Moist cords are supple, need less pressure and touch gradually, so the tone is rounder and steadier. Dry ones are stiff, need more pressure and swing less evenly.</li>
+<li><b>Breathing:</b> singers breathe in at rests, full stops and commas, and between words when the air runs out. The cords open wide, the flow reverses and rushes through the same throat. The time for it comes out of the note before.</li>
+<li><b>Words:</b> spelling rules for German and Latin turn syllables into sounds. A list covers common German words that break the rules. Consonants come before the beat, the vowel sits on it, and the new pitch is reached while the consonant sounds. A double consonant is sung once. At the end of a line the last consonant is longer and is let go audibly. The tongue positions of the vowels were found by a search until the resonances matched measured ones. Unusual spellings can be written as sounds between slashes, for example /S t I l/.</li>
+<li><b>Piano:</b> each key has one to three stiff strings, followed as up to 160 partials each. A felt hammer that hardens as it is squeezed hits them, the strings of one key trade energy through the bridge, dampers and pedal act on all of them, and the soundboard is a set of 120 to 250 vibration patterns. Its patterns are typical ones, not a scan of a certain grand.</li>
+<li><b>Organ:</b> every pipe is a tube of its own, blown by a flat jet of air across its mouth or by a brass tongue. Diameters follow the scale organ builders use. All pipes hang on one wind chest whose pressure gives way a little. The pipes were tuned by a script that listens and shortens them.</li>
+<li><b>Cursed instruments:</b> the same strings, tubes and skins, played the way every teacher forbids. A harmonic is a finger that only touches the string, so just the vibrations that rest at that point survive. Damped strings leave the hiss of the hair, too much pressure breaks the regular slipping into a scratch, and cymbals or drumheads are bowed and rubbed with the same friction law. Breath without tone is noise at the mouthpiece, coloured by the tube.</li>
+<li><b>Wooden bodies:</b> a few named resonances at typical measured places, and a statistical crowd above them. They follow the moisture in the wood. How well each body radiates low and high tones was set by comparing its spectrum with recordings of real instruments. This is still not the scan of a real violin.</li>
+<li><b>Sections:</b> a string section is several complete instruments with different bodies, each with its own bow, vibrato and small timing errors. Live it has one to three desks, in the render three to six.</li>
+<li><b>Two ears:</b> every instrument is heard from two directions. Each tone hole, the mouth hole and the end of a woodwind arrive with their own delay, and high body resonances reach the two sides differently.</li>
+<li><b>Drums:</b> up to 120 vibration patterns per head, slowed by the air they move, with a pitch that drops after hard strokes. The air inside couples the two heads. The snare is ten springy wires that rattle against the lower head.</li>
+<li><b>Cymbals:</b> 170 to 470 patterns of a shallow metal shell. A few points stiffen as they swing, which hands energy from low to high patterns, so a crash blooms after the stroke. That is a shortcut for the full equations of thin plates.</li>
+<li><b>Bars and bells:</b> xylophone, marimba and glockenspiel bars bend like beams, with resonator tubes where they belong. Cowbells, triangle and wood block use typical lists of partials.</li>
+<li><b>Microphones:</b> a drum kit would drown a violin, so quiet instruments are recorded closer. Every instrument shows its factor. The top of the flute is turned down a little. In a few pieces the mixer also follows the written dynamics of flutes and reeds, as a sound engineer would, because their level hardly changes between soft and loud.</li>
+<li><b>Air column:</b> one-dimensional compressible flow along the real bore, including the steepening of loud waves that makes brass sound brassy.</li>
+<li><b>Losses:</b> friction and heat exchange in the thin layer of air at the wall.</li>
+<li><b>Air:</b> sound speed, density and viscosity follow from temperature, vapour, CO₂ from the breath and air pressure. The air cools along the tube.</li>
+<li><b>Turbulence:</b> resolving eddies would need a supercomputer. The jet through the lips gets noise that grows with its Reynolds number, and the throat gets a pressure loss. The noise level is an estimate, not a measurement.</li>
+<li><b>Tube walls:</b> stiffness, thermal expansion and surface roughness are included. Wooden tubes do not swell or soak up moisture here. Tube walls change the sound very little, so expect tiny differences unless you turn up the exaggeration.</li>
+<li><b>Bends</b> in the tube and sound waves across the bell are left out.</li>
+<li><b>Bores:</b> sizes are typical values, the tapers of the brass were computed so the resonances line up. They are not copies of particular models. The top notes of the oboe, bassoon, clarinet and flute are missing.</li>
+<li><b>Player:</b> practised lips and hands that also listen and correct. Turn the ear off to hear what the physics does alone. Breath rises and dies away, pads and fingers travel, the bow slows down and turns through rest, and a damping hand comes down gradually.</li>
+<li><b>Musician:</b> rules drawn from research on music performance, with settings chosen by hand. It finds phrases, melody and harmony in the score, shapes one common tempo, and gives every note its weight, connection, attack, release, vibrato and tuning. It does not know the words of a song or the story of a piece.</li>
+<li><b>Room:</b> first reflections come from the geometry of a box-shaped hall, the late reverberation from volume, absorption and air. Players sit at their places on the stage.</li></ul></details>
+</main>
+<div id="dock"><div><button id="play">Play</button><input type="range" id="pos" min="0" max="1" step=".001" value="0" aria-label="Position"><span id="time">0:00 / 0:00</span></div></div>
+<div id="msg" role="status" hidden></div>
+<script>/*CORE*/</script><script>/*RUNTIME*/</script><script>/*SCORES*/</script>
+<script>const WASM=Uint8Array.from(atob("/*WASM*/"),c=>c.charCodeAt(0));</script>
+<script>/*APP*/</script></body></html>
