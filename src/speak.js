@@ -1,0 +1,6 @@
+// How long every instrument needs until its note is really heard. The players use this to start early enough.  node speak.js  -> speak.json
+const fs=require('fs');fs.writeFileSync(__dirname+'/speak.json','{}');const C=require('./load')(JSON.parse(fs.readFileSync(__dirname+'/bores.json')));const E=new C.Engine(new WebAssembly.Module(fs.readFileSync(__dirname+'/engine.wasm')),48000);const env={t:20,rh:.5,P:101325,a4:440,ear:.6,warm:.8,trigger:1},out={};
+for(const id in C.INSTRUMENTS){const I=C.INSTRUMENTS[id];if(I.poly||I.group||I.desks||I.tract)continue;const L=[];for(let m=I.lo;m<=I.hi;m+=4){const s=[];for(let r=0;r<(I.rig?5:3);r++){const P=C.makePlayer(E,0,{ins:id,env,opt:{ear:.6,a4:440,human:.5},notes:[{t:.25,d:1,m,v:.45,at:.45,re:.1}]},'live'),e=[];for(let i=0;i<.95*48000;i+=96){const b=P.block(i/48000,96);let q=0;if(b)for(let k=0;k<96;k++)q+=b[k]*b[k]+b[1024+k]*b[1024+k];e.push(q);}
+ const sm=e.map((_,i)=>{let a=0;for(let j=Math.max(0,i-6);j<=i;j++)a+=e[j];return a;}),ref=sm.slice(320,460).reduce((a,b)=>a+b)/140;s.push(sm.findIndex(x=>x>ref*.2)*2-250-6);}s.sort((a,b)=>a-b);L.push(s[s.length>>1]);}
+ out[id]=L.map((x,i)=>Math.round(Math.max(-25,Math.min(150,.5*x+.25*(L[i-1]??x)+.25*(L[i+1]??x)))));console.log(id,out[id].join(' '));}
+fs.writeFileSync(__dirname+'/speak.json',JSON.stringify(out));

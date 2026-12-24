@@ -1,4 +1,4 @@
-const fs=require('fs'),path=require('path');
-module.exports=function(I){let s=fs.readFileSync(path.join(__dirname,'core.js'),'utf8');
- s=s.replace('/*BORES*/','const INSTRUMENTS='+(typeof I==='string'?I:JSON.stringify(I))+';').replace(/if\(typeof module[^\n]*/,'');
- return new Function(s+';return coreFactory()')();};
+const fs=require('fs'),path=require('path'),rd=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+module.exports=function(I){let s=rd('core.js');
+ s=s.replace('/*BORES*/',()=>'const INSTRUMENTS='+(typeof I==='string'?I:JSON.stringify(I))+';').replace('/*RIGS*/',()=>rd('rig.js').replace('/*PERC*/',()=>fs.existsSync(path.join(__dirname,'perc.js'))?rd('perc.js'):'').replace('/*CURSED*/',()=>rd('cursed.js')).replace('/*VOICE*/',()=>rd('voice.js').replace('/*VOWELS*/{}',()=>rd('vowels.json'))).replace('/*KEYS*/',()=>fs.existsSync(path.join(__dirname,'keys.js'))?rd('keys.js').replace('/*PIPES*/{}',()=>fs.existsSync(path.join(__dirname,'pipes.json'))?rd('pipes.json'):'{}'):'')).replace(/if\(typeof module[^\n]*/,'');
+ s=s.replace('/*SPEAK*/{}',()=>fs.existsSync(path.join(__dirname,'speak.json'))?rd('speak.json'):'{}');return new Function(s+';return coreFactory()')();};

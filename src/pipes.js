@@ -1,0 +1,10 @@
+// The organ builder's work: every stop is measured, tuned and voiced. Writes pipes.json (cents and level for every fourth pipe, live and detailed).
+const fs=require('fs'),path=require('path');process.chdir(__dirname);const C=require('./load')(JSON.parse(fs.readFileSync('bores.json'))),E=new C.Engine(new WebAssembly.Module(fs.readFileSync('engine.wasm')),48000),{STOPS,ORG,pipe,mulOf}=C.organ,x=E.x,env={t:20,rh:.5,P:101325,a4:440};
+const out=fs.existsSync('pipes.json')?JSON.parse(fs.readFileSync('pipes.json')):{},ids=process.argv[2]?process.argv[2].split(','):Object.keys(STOPS);
+function run(S,f,os,cor){const N=f<90?96000:60000,y=new Float32Array(N);x.orReset(0,48000,os,ORG.P0,ORG.sag);pipe(x,0,S,f,48000*os,os,env,cor,1,1,ORG.P0);x.opKey(0,1,1/f);new Int32Array(x.memory.buffer,x.orList(),4)[0]=0;for(let i=0;i<N;i+=128){x.orProcess(0,128,1);y.set(E.out.subarray(0,Math.min(128,N-i)),i);}
+  const L=32768,s=N-L-1000,am=ff=>{let a=0,b=0;const w0=2*Math.PI*ff/48000;for(let i=0;i<L;i+=1){const w=y[s+i]*(.5-.5*Math.cos(2*Math.PI*i/L));a+=w*Math.cos(w0*i);b+=w*Math.sin(w0*i);}return Math.hypot(a,b)/L*2;};
+  let best=0,bc=0;const st0=Math.max(4,Math.min(25,1500/f));for(let c=-320;c<=320;c+=st0){const a=am(f*Math.pow(2,c/1200));if(a>best){best=a;bc=c;}}for(let st=st0/2;st>.15;st/=2)for(const c of [bc-st,bc+st]){const a=am(f*Math.pow(2,c/1200));if(a>best){best=a;bc=c;}}
+  let e=0;for(let i=s;i<s+L;i++)e+=y[i]*y[i];return {c:bc,l:10*Math.log10(e/L),share:20*Math.log10(best/Math.SQRT2)-10*Math.log10(e/L)};}
+for(const id of ids){const S=STOPS[id];out[id]={};for(const os of [1,2]){const cs=[],ls=[];let line='';for(let k=0;k<=15;k++){const m=36+k*4-(k===15?0:0),f=440*Math.pow(2,(m-69)/12)*8/S.ft*(S.rk?4/3/1.5:1);if(f>9500){cs.push(cs[cs.length-1]);ls.push(ls[ls.length-1]);continue;}
+    let c=k?cs[k-1]:0,r;for(let i=0;i<3;i++){r=run(S,f,os,c);c+=r.c;if(Math.abs(r.c)<1)break;}cs.push(+c.toFixed(1));ls.push(+r.l.toFixed(1));line+=` ${m}:${c.toFixed(0)}c${Math.abs(r.c)>1.5?'!'+r.c.toFixed(1):''}/${r.l.toFixed(0)}${r.share<-14?'*'+r.share.toFixed(0):''}`;}out[id][os]=[cs,ls];console.log(id,os,line);}}
+fs.writeFileSync('pipes.json',JSON.stringify(out));
