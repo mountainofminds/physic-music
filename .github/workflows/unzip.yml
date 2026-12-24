@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '**.zip'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,21 +13,22 @@ jobs:
   unzip:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Extract and clean up zip files
+      - name: Clone, extract, and push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git clone "https://x-access-token:${GH_TOKEN}@https://github.com{{ github.repository }}.git" repo
+          cd repo
+          git checkout "${{ github.ref_name }}"
+
           find . -name "*.zip" -not -path "./.git/*" | while read -r zipfile; do
             dir=$(dirname "$zipfile")
             unzip -o "$zipfile" -d "$dir"
             rm "$zipfile"
           done
 
-      - name: Commit extracted files
-        run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add .
           if ! git diff --staged --quiet; then
             git commit -m "Extract uploaded zip archive"
