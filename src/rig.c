@@ -33,18 +33,18 @@ typedef struct {
   int wn,wO,wi,wm_; float wM,wK,wS,wR,wP,ws[NW],wv[NW],wG[NW]; // snares
   float my,mv,mM,mK,mG; int mon,mp;                // mallet
   float bN,dbN,bv,rb,drb,rz;                       // bow or rubbing finger on the edge: force, speed; brush: noise force
-  float eps;
+  float eps,cap,mi,po;                             // mi: microphone inside the shell, hears the pressure of the enclosed air
 } Obj;
 
 typedef struct {
   Str s[NSTR]; int ns;
   float bq[MB],bp[MB],ba[MB],bb[MB],bg[MB],bf[MB],br[MB],bR[MB]; int nb; float wb; // body: state, recursion, force gain, bridge shape, radiation to the left and to the right
-  float q[MM],p[MM],a[MM],b[MM],g[MM],ph[MM],r[MM],w2[MM],st[MM],vol[MM],F[MM];
+  float q[MM],p[MM],a[MM],b[MM],g[MM],ph[MM],r[MM],w2[MM],st[MM],vol[MM],F[MM],cc[MM],dd[MM]; // dd: step of each mode since the last sample, cc: what the spring adds to it. Small numbers, no cancellation
   float phi[MPHI]; Obj o[NO]; int no;
   float dt,dt2,mus,mud,v0,rough; unsigned rng; float nz;
   int os,ms; float m1,m2,mf,hm,hprev,per,tc; int above; float bforce,mono;
   float fb[4][64]; int fp[4]; float dc,pk,lp,lpa,dcR,lpR;
-  int alive;
+  int alive; float pick;                        // pickup at the bridge instead of a microphone in the room
 } Rig;
 
 static Rig rg[NR];
@@ -56,9 +56,10 @@ static inline float sq(float x){return __builtin_sqrtf(x);}
 
 X void rReset(int r){char*b=(char*)&rg[r];for(unsigned i=0;i<sizeof(Rig);i++)b[i]=0;rg[r].rng=77777u+r*7919u;rg[r].os=1;rg[r].lpa=1.f;rg[r].ms=-1;}
 X void rSetup(int r,float dt,int os,float mus,float mud,float v0,float rough,float lpa){Rig*R=&rg[r];R->dt=dt;R->dt2=dt*dt;R->os=os;R->mus=mus;R->mud=mud;R->v0=v0;R->rough=rough;R->lpa=lpa;}
+X void rPick(int r,float x){rg[r].pick=x;}
 X float* rBody(int r,int k){Rig*R=&rg[r];return k==0?R->ba:k==1?R->bb:k==2?R->bg:k==3?R->bf:k==4?R->br:k==5?R->bR:R->bq;}
 X void rBodyN(int r,int n){rg[r].nb=n;}
-X float* rMode(int r,int k){Rig*R=&rg[r];return k==0?R->a:k==1?R->b:k==2?R->g:k==3?R->ph:k==4?R->r:k==5?R->w2:k==6?R->st:k==7?R->vol:k==8?R->q:k==9?R->p:R->phi;}
+X float* rMode(int r,int k){Rig*R=&rg[r];return k==0?R->a:k==1?R->b:k==2?R->g:k==3?R->ph:k==4?R->r:k==5?R->w2:k==6?R->st:k==7?R->vol:k==8?R->q:k==9?R->p:k==11?R->cc:R->phi;}
 X float* sField(int r,int s){Str*S=&rg[r].s[s];return S->u[S->c]+PAD;}
 // ---- strings
 X void sSet(int r,int s,int N,float B0,float B1,float B2,float C0,float C1,float g,float T_h,float Zt,int clear){
@@ -75,7 +76,8 @@ X float sMove(int r,int s){return rg[r].s[s].mv;}
 X void rMeas(int r,int s,float a){Rig*R=&rg[r]; if(R->ms!=s){R->per=0.f;R->above=0;} R->ms=s;R->mf=a;}
 X float rGet(int r,int k){Rig*R=&rg[r];float x;switch(k){case 0:return R->per>0.f?1.f/R->per:0.f;case 1:return R->tc;case 2:x=R->pk;R->pk=0.f;return x;case 3:return R->bforce;case 4:return (float)R->alive;}return 0.f;}
 // ---- struck objects
-X void oSet(int r,int o,int i0,int n,float Kt,float Kc,float Rc){Rig*R=&rg[r];Obj*O=&R->o[o];O->i0=i0;O->n=n;O->Kt=Kt;O->Kc=Kc;O->Rc=Rc;O->dv=0.f;O->dmp=1.f;O->cP=O->wn=0;O->on=0;O->mon=0;for(int i=i0;i<i0+n;i++)R->q[i]=R->p[i]=0.f;if(R->no<o+1)R->no=o+1;}
+X void oSet(int r,int o,int i0,int n,float Kt,float Kc,float Rc){Rig*R=&rg[r];Obj*O=&R->o[o];O->i0=i0;O->n=n;O->Kt=Kt;O->Kc=Kc;O->Rc=Rc;O->dv=0.f;O->dmp=1.f;O->cap=1.5f;O->mi=0.f;O->cP=O->wn=0;O->on=0;O->mon=0;for(int i=i0;i<i0+n;i++)R->q[i]=R->p[i]=R->dd[i]=0.f;if(R->no<o+1)R->no=o+1;}
+X void oCap(int r,int o,float c,float mi){rg[r].o[o].cap=c;rg[r].o[o].mi=mi;}
 X void oPlate(int r,int o,int P,int off,float B,float W){Obj*O=&rg[r].o[o];O->cP=P;O->cO=off;O->cB=B;O->cW=W;}
 X void oWires(int r,int o,int n,int off,int i0,int m,float M,float K,float S,float Rr,float P){Obj*O=&rg[r].o[o];O->wn=n;O->wO=off;O->wi=i0;O->wm_=m;O->wM=M;O->wK=K;O->wS=S;O->wR=Rr;O->wP=P;for(int i=0;i<n;i++){O->ws[i]=0.f;O->wv[i]=0.f;const float*h=rg[r].phi+off+i*m;float G=0.f;for(int j=0;j<m;j++)G+=h[j]*h[j]*rg[r].g[i0+j];O->wG[i]=G;}}
 X void rRough(int r,float x){rg[r].rough=x;}
@@ -135,10 +137,10 @@ __attribute__((noinline)) static void axpy(float*restrict y,const float*restrict
 __attribute__((noinline)) static float dot3(const float*restrict s,const float*restrict q,int n){float e=0.f;
   #pragma clang loop vectorize(enable)
   for(int i=0;i<n;i++)e+=s[i]*q[i]*q[i]; return e;}
-__attribute__((noinline)) static float modes(Rig*R,int i0,int n,float d,float eps){float o=0.f,d2=d*d;
-  float*restrict q=R->q+i0,*restrict p=R->p+i0,*restrict F=R->F+i0; const float*restrict a=R->a+i0,*restrict b=R->b+i0,*restrict g=R->g+i0,*restrict r=R->r+i0,*restrict w=R->w2+i0;
+__attribute__((noinline)) static float modes(Rig*R,int i0,int n,float d,float eps){float o=0.f,d2=d*d,k=d-1.f,d1=d+1.f;
+  float*restrict q=R->q+i0,*restrict p=R->p+i0,*restrict F=R->F+i0,*restrict v=R->dd+i0; const float*restrict c=R->cc+i0; const float*restrict a=R->a+i0,*restrict b=R->b+i0,*restrict g=R->g+i0,*restrict r=R->r+i0,*restrict w=R->w2+i0;
   #pragma clang loop vectorize(enable)
-  for(int i=0;i<n;i++){float x=a[i]*d*q[i]-b[i]*d2*p[i]+g[i]*F[i]-eps*w[i]*q[i]; o+=r[i]*(x-2.f*q[i]+p[i]); p[i]=q[i]; q[i]=x; F[i]=0.f;}
+  for(int i=0;i<n;i++){float x=(c[i]+k*(a[i]-b[i]*d1)-eps*w[i])*q[i]+b[i]*d2*v[i]+g[i]*F[i]; o+=r[i]*(x-v[i]); p[i]=q[i]; q[i]+=x; v[i]=x; F[i]=0.f;}
   return o;}
 __attribute__((noinline)) static float predict(Rig*R,int i0,int n,float d){float o=0.f,d2=d*d;const float*restrict q=R->q+i0,*restrict p=R->p+i0,*restrict a=R->a+i0,*restrict b=R->b+i0,*restrict h=R->ph+i0;
   #pragma clang loop vectorize(enable)
@@ -150,20 +152,20 @@ static float objStep(Rig*R,Obj*O){
   if(O->bN>1e-4f){ float y=predict(R,i0,n,O->dmp)-dot(R->ph+i0,q,n),Y=O->mG/R->dt,V0=y/R->dt-O->bv,A=fa(V0),Fn=O->bN,f; R->nz+=.3f*(noise(R)-R->nz);Fn*=1.f+R->rough*R->nz;
     float As=A-Y*Fn*R->mud,z=As-R->v0,D=z*z+4.f*(As*R->v0-Y*Fn*(R->mus-R->mud)*R->v0),x1=D<0.f?0.f:.5f*(z+sq(D)); if(x1<=0.f)f=A/Y;else f=(A-x1)/Y; if(f>R->mus*Fn)f=R->mus*Fn; axpy(F,R->ph+i0,V0>0.f?-f:f,n); }
   if(O->rb>1e-6f){ float z=noise(R); z=z*z*z; O->rz+=.5f*(z-O->rz); axpy(F,R->ph+i0,O->rb*(z-O->rz),n); }
-  float eps=0.f; if(O->Kt>0.f){eps=O->Kt*dot3(R->st+i0,q,n); if(eps>1.5f)eps=1.5f;} O->eps=eps;
-  if(O->Kc>0.f){float dv=dot(R->vol+i0,q,n); axpy(F,R->vol+i0,-O->Kc*dv-O->Rc*(dv-O->dv)/R->dt,n);O->dv=dv;} // enclosed air as a spring, radiated sound as a brake
-  if(O->cP&&O->e>1e-6f) for(int k=0;k<O->cP;k++){const float*h=R->phi+O->cO+k*n;float w=dot(h,q,n); if(fa(w)<O->cW*.01f)continue; float z=w/O->cW; axpy(F,h,-O->cB*w*w*w/(1.f+z*z),n);}
+  float eps=0.f,in=0.f; if(O->Kt!=0.f){eps=O->Kt*dot3(R->st+i0,q,n); if(eps>O->cap)eps=O->cap; if(eps<-.5f)eps=-.5f;} O->eps=eps;
+  if(O->Kc>0.f){float dv=dot(R->vol+i0,q,n); axpy(F,R->vol+i0,-O->Kc*dv-O->Rc*(dv-O->dv)/R->dt,n);O->dv=dv;in=O->mi*O->Kc*dv;} // enclosed air as a spring, radiated sound as a brake
+  if(O->cP&&O->e>1e-6f) for(int k=0;k<O->cP;k++){const float*h=R->phi+O->cO+k*n;float w=dot(h,q,n); if(fa(w)<O->cW*.0005f)continue; float z=w/O->cW; axpy(F,h,-O->cB*w*w*w/(1.f+z*z),n);}
   if(O->wn){ static float qf[256]; int m=O->wm_,wi=O->wi; // free motion of the lower head at the end of this step, then each snare wire against it
     for(int i=0;i<m;i++)qf[i]=R->a[wi+i]*O->dmp*R->q[wi+i]-R->b[wi+i]*O->dmp*O->dmp*R->p[wi+i]+R->g[wi+i]*R->F[wi+i];
     for(int k=0;k<O->wn;k++){const float*h=R->phi+O->wO+k*m; float vf=O->wv[k]-(O->wS*(O->ws[k]+O->wP)+O->wR*O->wv[k])/O->wM*R->dt,x=dot(h,qf,m)-(O->ws[k]+vf*R->dt),f=0.f; if(x>0.f)f=x/(1.f/O->wK+O->wG[k]+R->dt2/O->wM);
       O->wv[k]=vf+f/O->wM*R->dt; O->ws[k]+=O->wv[k]*R->dt; f-=O->wS*O->wP; axpy(R->F+wi,h,-f,m); for(int i=0;i<m;i++)qf[i]-=R->g[wi+i]*h[i]*f; } } // each wire sees what the others just did
-  return modes(R,i0,n,O->dmp,eps);
+  return in+modes(R,i0,n,O->dmp,eps);
 }
 static float sideR2;
 static float rstep(Rig*R){
   float F=0.f,o=0.f,o2=0.f,w=R->wb,mf=0.f;
   for(int s=0;s<R->ns;s++)if(R->s[s].on){float f=strStep(R,&R->s[s],w);F+=f;if(s==R->ms)mf=f;}
-  if(R->nb){bodyStep(R,F,&R->wb,&o,&o2);}
+  if(R->nb){bodyStep(R,F,&R->wb,&o,&o2);} if(R->pick>0.f)o=o2=F*R->pick;
   for(int k=0;k<R->no;k++)if(R->o[k].on){float y=objStep(R,&R->o[k]);o+=y;o2+=y;}
   if(R->ms>=0){ // pitch of the string being played
     float dt=R->dt,ol=R->m2; R->m1+=R->mf*(mf-R->m1);R->m2+=R->mf*(R->m1-R->m2);float sl=(R->m2-ol)/dt; R->hm+=(R->m2-R->hm)*dt*30.f;R->tc+=dt; float d=R->m2-R->hm;
@@ -178,6 +180,6 @@ X void rProcess(int r,int n){
     R->lp+=R->lpa*(y-R->lp);y=R->lp;R->dc+=.0008f*(y-R->dc);y-=R->dc;out[i]=y;R->lpR+=R->lpa*(z-R->lpR);z=R->lpR;R->dcR+=.0008f*(z-R->dcR);out[1024+i]=z-R->dcR;float q=fa(y);if(q>R->pk)R->pk=q;}
   R->alive=0; float th=2e-9f/os;
   for(int s=0;s<R->ns;s++){Str*S=&R->s[s];S->dbN=S->dbv=S->dfx=S->dfg=0.f; if(S->on==1&&S->mv<th&&S->bN<1e-3f&&!S->hon&&S->pT<=0.f){S->on=0;for(int k=0;k<3;k++)for(int i=0;i<S->N+2*PAD;i++)S->u[k][i]=0.f;} if(S->on)R->alive++;}
-  for(int k=0;k<R->no;k++){Obj*O=&R->o[k];if(!O->on)continue;float e=0.f,*q=R->q+O->i0,*p=R->p+O->i0;for(int i=0;i<O->n;i++){float d=q[i]-p[i];e+=d*d/(R->g[O->i0+i]+1e-30f);} O->e=e; // kinetic energy in joule (x2)
-    O->dbN=O->drb=0.f; if(e<1e-13f&&!O->mon&&O->bN<1e-4f&&O->rb<1e-6f){O->on=0;for(int i=0;i<O->n;i++)q[i]=p[i]=0.f;for(int i=0;i<O->wn;i++)O->ws[i]=O->wv[i]=0.f;}else R->alive++;}
+  for(int k=0;k<R->no;k++){Obj*O=&R->o[k];if(!O->on)continue;float e=0.f,*q=R->q+O->i0,*p=R->p+O->i0,*v=R->dd+O->i0;for(int i=0;i<O->n;i++){if(fa(q[i])<1e-16f&&fa(v[i])<1e-16f)q[i]=p[i]=v[i]=0.f; /* a millionth of an atom: rest. Numbers near zero slow processors down a lot */ float d=q[i]-p[i];e+=d*d/(R->g[O->i0+i]+1e-30f);} O->e=e; // kinetic energy in joule (x2)
+    O->dbN=O->drb=0.f; if(e<1e-13f&&!O->mon&&O->bN<1e-4f&&O->rb<1e-6f){O->on=0;for(int i=0;i<O->n;i++)q[i]=p[i]=R->dd[O->i0+i]=0.f;for(int i=0;i<O->wn;i++)O->ws[i]=O->wv[i]=0.f;}else R->alive++;}
 }

@@ -115,7 +115,7 @@ typedef struct {
   float W,h,H,b,al,y0,gain,jQ,j1,j2,js,ze,aj,st,sT,sk,sd,nz,nl,dc,A;             // jet
   float hh,vv,h0,om,rq,Pc,Wr,cl;                             // tongue
   float pf,op,opT,tk,tr,use,drv; int age;                         // foot of the pipe: pressure, pallet, filling time, air it needs
-  float gm,ge,pl,pr,T0,kk,km,pk,hb,tc,per,mean; int ab; float jd[JDL],d1[PDL],d2[PDL];
+  float uo; float gm,ge,pl,pr,T0,kk,km,pk,hb,tc,per,mean; int ab; float jd[JDL],d1[PDL],d2[PDL];
 } Pipe;
 typedef struct {float P0,p,v,dt,w,z,use,sag,trd,trf,trp,sw,swT,z1,z2,g1,cut; unsigned rs; int os; float hbL[4],hbR[4],yl,yr;} Chest;
 static Pipe pp[NPP] __attribute__((aligned(16)));
@@ -146,7 +146,7 @@ static inline float pipeStep(Pipe*p,float dt,unsigned*rs,float U0){
     float v=U/p->A; p->dc+=.0008f*(v-p->dc); p->jp=(p->jp+1)&(JDL-1); p->jd[p->jp]=v-p->dc; float src;
     if(U0>1.f){ float d=p->W/(.5f*U0*dt); if(d>JDL-3)d=JDL-3; int di=(int)d; float fr=d-di,vd=p->jd[(p->jp-di)&(JDL-1)]*(1.f-fr)+p->jd[(p->jp-di-1)&(JDL-1)]*fr;
       float a=p->aj; p->j1+=a*(vd-p->j1); p->j2+=a*(p->j1-p->j2); p->nz+=.22f*(nz(rs)-p->nz); p->st+=p->sk*(p->sT-p->st);
-      float zs=p->h/U0*p->al*p->j2/p->b*(1.f+p->km/(1.f+2.f*p->ze*p->ze)); /* a jet that still flows calmly is deflected more */ p->ze+=.0015f*(fa(zs)-p->ze); float z=zs-p->y0*p->ze+p->nl*p->nz+p->st,z2=z*z,th=z>3.f?1.f:z<-3.f?-1.f:z*(27.f+z2)/(27.f+9.f*z2),Q=p->b*p->H*U0*(1.f+th); src=(Q-p->jQ)*p->gain; p->jQ=Q; }
+      float zs=p->h/U0*p->al*p->j2/p->b*(1.f+p->km/(1.f+2.f*p->ze*p->ze)); /* a jet that still flows calmly is deflected more */ p->ze+=.0015f*(fa(zs)-p->ze); float z=zs-p->y0*p->ze+p->nl*p->nz+p->st,z2=z*z,th=z>3.f?1.f:z<-3.f?-1.f:z*(27.f+z2)/(27.f+9.f*z2),Q=p->b*p->H*U0*(1.f+th)*(U0<4.f?(U0-1.f)*.3333f:1.f); src=(Q-p->jQ)*p->gain; p->jQ=Q; }
     else { src=-p->jQ*p->gain*.02f; p->jQ*=.98f; }
     un=(p->Mm*U+src-2.f*pm)/(p->Mm+p->Zp+p->Rr+p->Kv*fa(U)); p->U=un;
     p->d1[w]=pm+p->Zp*un;
@@ -169,7 +169,7 @@ X void orProcess(int o,int n,int cnt){ Chest*c=&ch_[o]; float*out=outPtr(); int 
     c->trp+=c->trf*T; if(c->trp>1.f)c->trp-=1.f; float tri=c->trp<.5f?4.f*c->trp-1.f:3.f-4.f*c->trp; tri*=1.5f-.5f*tri*tri;
     float goal=c->P0*(1.f-c->sag*use/(1.f+use)+c->trd*tri),w=2.f*3.14159f*7.f; c->v+=T*(w*w*(goal-c->p)-1.1f*w*c->v); c->p+=T*c->v;
     for(int j=0;j<cnt;j++){ Pipe*p=&pp[own_[j]]; if(!p->on)continue; float tk=p->opT>p->op?p->tk:p->tr; p->op+=(p->opT-p->op)*(1.f-ex_(-T/tk)); p->pf+=(c->p*p->op-p->pf)*(1.f-ex_(-T/(.2f*tk)));
-      float U0=p->kind?p->pf:sq(2.f*mx(p->pf,0)/RA),pk=0; if(p->pf>.3f*c->P0&&p->sT>0){p->sd+=T; float q=1.f-p->sd/(.9f*p->T0); p->sT=q>0?p->kk*mn(1.f,1.5f*q):0; } int mu=p->mul,N=m*os*mu,om_=os*mu; float dp=dt/mu,im=1.f/mu; p->aj=1.f-ex_(-p->js*U0/p->h*dp); for(int i=0;i<N;i++){ float y=pipeStep(p,dp,&c->rs,U0)*im; if(fa(y)>pk)pk=fa(y); int k=i/om_; L[k]+=y*p->pl; R[k]+=y*p->pr; }
+      float U0=p->kind?p->pf:sq(2.f*mx(p->pf,0)/RA),pk=0; if(p->pf>.3f*c->P0&&p->sT>0){p->sd+=T; float q=1.f-p->sd/(.9f*p->T0); p->sT=q>0?p->kk*mn(1.f,1.5f*q):0; } int mu=p->mul,N=m*os*mu,om_=os*mu; float dp=dt/mu,im=1.f/mu,ua=p->uo,du=(U0-ua)/N; p->uo=U0; /* the wind rises evenly, not in steps */ p->aj=1.f-ex_(-p->js*U0/p->h*dp); for(int i=0;i<N;i++){ ua+=du; float y=pipeStep(p,dp,&c->rs,ua)*im; if(fa(y)>pk)pk=fa(y); int k=i/om_; L[k]+=y*p->pl; R[k]+=y*p->pr; }
       p->pk=mx(pk,p->pk*.97f); if(p->opT<=0&&p->op<.002f&&p->pk<2e-6f)p->on=0; }
     c->sw+=(c->swT-c->sw)*(1.f-ex_(-T/.12f)); float g=c->sw,fc=900.f*ex_(3.2f*g),a=1.f-ex_(-6.2832f*mn(fc,20000.f)*dt*os),gg=.30f+.70f*g*g; // wooden shades in front of the box
     for(int i=0;i<m;i++){ c->g1+=.02f*(gg-c->g1); float l=L[i]/os,r=R[i]/os; c->yl+=a*(l-c->yl); c->yr+=a*(r-c->yr); out[i0+i]=c->yl*c->g1; out[1024+i0+i]=c->yr*c->g1; }

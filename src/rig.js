@@ -16,7 +16,8 @@ Object.assign(MATERIALS,{
   rosewood:{name:"Rosewood bars",E:.20e11,rho:950,eta:5.5e-3,tE:-1.5e-4,wood:1},
   padouk:{name:"Padouk bars",E:.13e11,rho:760,eta:8e-3,tE:-1.5e-4,wood:1},
   bellsteel:{name:"Forged steel",E:2.05e11,rho:7850,eta:9e-4,tE:-2.6e-4},
-  bellbronze:{name:"Cast bronze",E:1.0e11,rho:8700,eta:3e-4,tE:-3.6e-4}
+  bellbronze:{name:"Cast bronze",E:1.0e11,rho:8700,eta:3e-4,tE:-3.6e-4,bell:1},
+  ironcast:{name:"Cast steel, as after the war",E:2.0e11,rho:7800,eta:7e-4,tE:-2.6e-4,bell:1}
 });
 Object.assign(FAMILIES,{bow:{name:"Bowed strings",mats:["synth","steelstr","gut"]},pluck:{name:"Plucked and hammered strings",mats:["nylon","steelstr","gut"]},perc:{name:"Percussion",mats:["mylar","calf"]}});
 
@@ -79,11 +80,12 @@ function bodyResponse(ins,o,f){let yr=0,yi=0,pr=0,pi=0;const w=2*Math.PI*f,rho=g
 
 // ---------- string instrument in the engine ----------
 const RQ={live:{os:1,sym:0},high:{os:2,sym:1},ultra:{os:4,sym:1}};
+const PICK=I=>I.lo>=55?.085:I.lo>=48?.075:I.lo>=36?.05:.035; // volts per newton of the pickup, set so that both ways are about equally loud
 class StringRig{
   constructor(eng,idx,insId,env,q,who){this.e=eng;this.i=idx;this.ins=INSTRUMENTS[insId];this.id=insId;this.q=q||"live";this.who=who||0;this.x=eng.x;this.x.rReset(idx);this.pm=0;this.cur="";this.hz=0;this.slots=[];this.setEnv(env,true);}
   setEnv(env,first){this.env=env;const I=this.ins,Q=RQ[this.q],x=this.x,i=this.i;this.os=Math.min(4,(I.os||1)*Q.os);this.dt=1/(this.e.sr*this.os);this.g=gas(env.t,env.rh,env.P,.0004);
     x.rSetup(i,this.dt,this.os,...(I.bow?I.bow.mu:[.8,.3,.1]),.10,1-Math.exp(-2*Math.PI*14000/this.e.sr));
-    const L=bodyModes(I,env,this.q,this.who),buf=x.memory.buffer,A=k=>new Float32Array(buf,x.rBody(i,k),96),a=A(0),b=A(1),gg=A(2),f=A(3),r=A(4),rr=A(5);[a,b,gg,f,r,rr].forEach(v=>v.fill(0));
+    x.rPick(i,env.pick?PICK(I):0);const L=bodyModes(I,env,this.q,this.who),buf=x.memory.buffer,A=k=>new Float32Array(buf,x.rBody(i,k),96),a=A(0),b=A(1),gg=A(2),f=A(3),r=A(4),rr=A(5);[a,b,gg,f,r,rr].forEach(v=>v.fill(0));
     L.forEach((m,j)=>{const s=Math.PI*m.f/m.Q,c=modeRec(m.f,s,this.dt);a[j]=c[0];b[j]=c[1];gg[j]=c[2]/m.M;f[j]=1;r[j]=-m.A*this.g.rho/(4*Math.PI)/(this.dt*this.dt);rr[j]=-m.B*this.g.rho/(4*Math.PI)/(this.dt*this.dt);});x.rBodyN(i,L.length);this.modes=L;
     if(I.open)I.open.forEach((_,s)=>this.setString(s,0));else this.slots.forEach((c,s)=>c&&this.setString(s,c.m,c.det));}
   centsOf(sp){return stringDrift(sp,this.env)*Math.pow(1-(this.env.ear===undefined?.6:this.env.ear),2);} // strings are tuned before the piece, a good ear leaves little of the climate
@@ -206,7 +208,7 @@ class Section{
     const K=ids.length;this.g=1/Math.sqrt(K);this.A=ids.map((r,k)=>{const R=seeded(977*(k+1)+d.ins.length*31+(d.ins.charCodeAt(0)+(d.opt.who||0)*13)*7);for(let i=0;i<5;i++)R();return {P:new BowPlayer(new StringRig(eng,r,I.solo,d.env,q,k+1+(d.opt.who||0)*8),this.part(d.notes,R,k,d.opt.together===undefined?.7:d.opt.together),d.opt),pan:K>1?I.spread*((k+.5)/K*2-1)*(k&1?1:.8):0};});
     const A=this.A,s=this;this.v={ins:I,id:d.ins,get i(){return idx;},get pm(){return Math.max(...A.map(a=>a.P.v.pm));},get quiet(){return A.every(a=>a.P.v.quiet);},get freq(){return A[0].P.v.freq;},get restarts(){return A.reduce((n,a)=>n+(a.P.v.restarts|0),0);},get cur(){return A[0].P.v.cur;},setEnv(e){A.forEach(a=>a.P.v.setEnv(e));}};this.K=K;}
   // everybody hears the same beat, but nobody moves exactly together: small, slowly wandering differences in time, pitch, bow and vibrato
-  part(notes,R,k,together){const lo=1-together,rate=5.1+1.1*R(),det=gauss(R)*(1.2+3*lo),lag=k?gauss(R)*(.004+.012*lo):0;let w=0;const off=notes.map(n=>{w=.55*w+.83*gauss(R);return lag+w*(.005+.022*lo)*(1+(n.at===undefined?.35:n.at));});
+  part(notes,R,k,together){const lo=1-together,rate=5.1+1.1*R(),det=gauss(R)*(1.2+3*lo)+(this.o.detune||0)*(k&1?1:-1)*(.3+.7*((k>>1)+1)/3),lag=k?gauss(R)*(.004+.012*lo):0;let w=0;const off=notes.map(n=>{w=.55*w+.83*gauss(R);return lag+w*(.005+.022*lo)*(1+(n.at===undefined?.35:n.at));});
     return notes.map((n,i)=>{const nx=notes[i+1],t=Math.max(0,n.t+off[i]),end=nx&&nx.t-n.t-n.d<.03?nx.t+off[i+1]:n.t+n.d+off[i];return {...n,t,d:Math.max(.03,end-t),v:Math.max(.02,Math.min(1,n.v+.035*gauss(R))),c:(n.c||0)+det+gauss(R)*(1+5*lo),vr:(n.vr?n.vr-5.6:0)+rate+.25*gauss(R),vo:(n.vo===undefined?.14:n.vo)*(.7+.7*R()),vb:(n.vb===undefined?1:n.vb)*(.75+.5*R()),at:Math.min(1,(n.at===undefined?.35:n.at)+.12*R())};}).sort((a,b)=>a.t-b.t);}
   set opt(o){this.o=o;this.A&&this.A.forEach(a=>a.P.opt=o);}get opt(){return this.o;}
   get dyn(){return this.A[0].P.dyn;}get note(){return this.A[0].P.note;}get n(){return this.A[0].P.n;}get k(){return this.A[0].P.k;}
@@ -221,6 +223,7 @@ Object.assign(INSTRUMENTS,STRINGS);
 /*VOICE*/
 /*KEYS*/
 /*CURSED*/
+/*DJ*/
 // cents by which the climate alone detunes an instrument, for the display
 function climateCents(ins,o){
   if(!ins.rig)return drift(ins,o);
@@ -237,7 +240,7 @@ function makePlayer(eng,idx,d,q){const P=makeSolo(eng,idx,d,q);if(!INSTRUMENTS[d
 const SPEAK=/*SPEAK*/{};
 // a note is heard later than it is started, a low horn by a tenth of a second: good players begin early
 const ahead=(id,n)=>{const I=INSTRUMENTS[id],L=SPEAK[I.base||I.solo||id];if(!L||n.s||n.z||n.x)return 0;const x=Math.max(0,Math.min(L.length-1.001,(n.m-I.lo)/4)),i=Math.floor(x),at=n.at===undefined?.35:n.at;return (L[i]+((L[i+1]===undefined?L[i]:L[i+1])-L[i])*(x-i)+(L[i]>0?35:12)*(at-.45))/1000;};
-function makeSolo(eng,idx,d,q){const I=INSTRUMENTS[d.ins];eng.take(idx,0);eng.sing(idx,0);eng.key(idx,0);eng.chest(idx,0);eng.pipes(idx,1);const kt=I.kind==="kit"&&d.opt&&d.opt.kit;if(kt)d={...d,notes:d.notes.map(n=>({...n,m:drumNote(n.m)})).filter(n=>!kt.off.includes(n.m)).map(n=>kt.map[n.m]?{...n,m:kt.map[n.m]}:n)}; // parts switched off or played on another part
+function makeSolo(eng,idx,d,q){const I=INSTRUMENTS[d.ins];eng.take(idx,0);eng.sing(idx,0);eng.key(idx,0);eng.chest(idx,0);eng.pipes(idx,1);const kt=I.kind==="kit"&&d.opt&&d.opt.kit;if(kt)d={...d,notes:d.notes.map(n=>({...n,m:drumNote(n.m,I)})).filter(n=>!kt.off.includes(n.m)).map(n=>kt.map[n.m]?{...n,m:kt.map[n.m]}:n)}; // parts switched off or played on another part
   if(SPEAK[I.base||I.solo||d.ins])d={...d,notes:d.notes.map((n,i,A)=>{const near=i&&n.t-A[i-1].t-A[i-1].d<.12?.65:1,a=Math.max(-.02,Math.min(n.t-.005,.6*n.d+.02,near*ahead(d.ins,n)));return a?{...n,t:n.t-a,d:n.d+a}:n;})};if(d.notes.some(n=>n.x==="ord"||I.tech&&!n.x))d={...d,notes:d.notes.map(n=>({...n,x:n.x==="ord"?undefined:n.x||I.tech}))};
   if(!I.rig)return new Player(new Voice(eng,idx,d.ins,d.env,q),d.notes,d.opt);
   if(I.kind==="sing")return new Choir(eng,idx,d,q);

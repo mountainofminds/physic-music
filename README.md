@@ -1,6 +1,6 @@
 # physic-music
 
-Singers, piano, organ, strings, percussion, brass, woodwinds and a didgeridoo, simulated from physics in a single web page. There are no samples and no oscillators: vocal cords, hammers, bows, sticks, lips, reeds and air jets set simulated strings, heads, metal and air in motion, and the notes emerge.
+Singers, piano, organ, strings, percussion, bells, gongs, brass, woodwinds and a didgeridoo, simulated from physics in a single web page, with a DJ desk on top. There are no samples and no oscillators: vocal cords, hammers, bows, sticks, lips, reeds and air jets set simulated strings, heads, metal and air in motion, and the notes emerge.
 
 **Instruments:** 
 
@@ -11,7 +11,8 @@ Singers, piano, organ, strings, percussion, brass, woodwinds and a didgeridoo, s
 - Didgeridoo in D
 - Bowed strings: violin, viola, cello, double bass, each also plucked, each alone or as a section of independent players
 - Plucked and hammered strings: guitar, harp, Hackbrett
-- Percussion: drum kit with sleigh bells, timpani, glockenspiel, xylophone, marimba, cowbells
+- Percussion: drum kit with sleigh bells, timpani, glockenspiel, xylophone, marimba, cowbells, club drums with a kick whose pitch falls
+- Bells and gongs: church bells from C3 to C6, tuned gongs with a knob, tam-tams of 1.5 m and 80 cm, a wind gong, two opera gongs
 - Cursed instruments: strangled, hissing and glassy strings, winds without a tone, bowed and scraped drums and cymbals
 
 ## Put it online
@@ -27,12 +28,14 @@ Singers, piano, organ, strings, percussion, brass, woodwinds and a didgeridoo, s
 - **Score:** play the built-in pieces, open a MIDI file, or enter notes. Up to twelve players. Winds and bowed strings play one note at a time, plucked and struck instruments play chords. A note can be marked **Plucked** (bowed strings) or **Roll** (percussion). MIDI drums on channel 10 go to the drum kit.
 - **Players:** the switch on each line turns a player on or off. Tap a line to choose who plays it instead, or to hear it solo. For the drum kit, every part in use has its own switch and can be played on another part. The written notes stay as they are.
 - **Words:** tap a singer and type the text. Hyphens separate syllables (`Stil-le Nacht`), each syllable takes one note, a note marked **Same syllable goes on** continues it. German and Latin spelling is understood. Anything else can be written as sounds between slashes, for example `/S t I l/`. Lyrics inside a MIDI file are read.
-- **Person:** under **Instrument**, a singer has age, height, sex, build of the voice, training, breathiness, roughness, tooth gap, vibrato, moisture of the throat and clarity of the words. For a choir these describe the typical member.
+- **Person:** under **Instrument**, a singer has age, height, sex, build of the voice, training, breathiness, roughness, tooth gap, vibrato, moisture of the throat, clarity of the words and liveliness. For a choir these describe the typical member.
 - **Breathing:** singers breathe in audibly at rests, full stops, commas and new lines, and between words when the air runs out. A `|` in the text asks for a breath. The time comes out of the note before.
 - **Organ stops and pedal:** tap the organ to pull stops by hand, or leave them to the player, who adds stops as the music gets louder. The pianist changes the pedal with the harmony, which can be switched off.
 - **Musician:** who plays, and how: pace, freedom, emphasis, connection, warmth, melody, precision, and the tuning system. For the whole ensemble or for one player. "Nobody" plays exactly what is written. "Play it another time" gives a new take.
 - **Climate:** temperature, humidity, altitude, how warm the instrument is, tuning note, room, and how much the player corrects pitch by ear.
 - **Instrument:** swap instruments and materials, watch the air, the string under the bow or the drumhead in slow motion, and see the resonances.
+- **DJ, the whole mix:** hold a pad to repeat the last beat or a slice of it, to brake or throw back the record, or to let only the echo stand. Drag the record to scratch. The music runs on underneath, so everything returns in time. The square is a filter: left dull, right thin, up sharper. Bass, middle and highs can be taken out. **Record my moves** writes all of it into the piece, and the render plays it too.
+- **DJ, one player:** drive, filter with resonance, wobble in time with the beat, vowels, a gate of sixteen steps, pumping with the kick drum, tape echo, flanger, bass, middle, highs, an old sampler. Start from presets such as Acid line, Wobble or Growl. Strings can switch to a pickup at the bridge, sections can spread in pitch.
 - **Render:** a slower, more detailed simulation, saved as a WAV file.
 
 If an iPhone stays silent, switch off silent mode.
@@ -55,10 +58,13 @@ If an iPhone stays silent, switch off silent mode.
 | Techniques | Natural harmonics (finger touches without stopping), bow at the bridge, damped string, excess pressure, col legno, toneless breath, bowed and rubbed cymbals and heads |
 | Vocal cords | Two coupled masses per cord, driven by lung pressure through Bernoulli's law, with a leak and a gap that closes like a zip. The wet surfaces meet gradually, contact grows from the first touch to full closure. High notes use a thinner vibrating edge (head voice). Pitch comes from stretching the cords, corrected by ear |
 | Moisture | Sets the viscosity of the cords, the pressure needed to start them, how softly they close and how much period and loudness waver |
-| Throat and mouth | Kelly-Lochbaum tube of 20 to 50 slices whose areas follow tongue, jaw, teeth and lips sample by sample, with a nose branch behind the soft palate, soft walls (about 1.4 cm of tissue, resonance 22 Hz), two pockets beside the voice box, hiss at the tightest place, and lip radiation |
+| Throat and mouth | Kelly-Lochbaum tube of 20 to 50 slices whose areas follow tongue, jaw, teeth and lips sample by sample, with a nose branch behind the soft palate (a short slit of its own that closes fully outside m, n and ng), soft walls (about 1.4 cm of tissue, resonance 22 Hz), two pockets beside the voice box, hiss at the tightest place, and lip radiation |
+| Articulation | Tongue, throat, jaw and lips are one soft body that flows from vowel to vowel in about 80 ms (after Öhman). Each consonant pulls that body towards its own posture, and the closure of tongue tip, tongue back or lips comes on top, each with its own timing. Postures were searched until the resonances at the moment of opening came close to typical values. The body never stands quite still. Double vowels glide over 150 to 350 ms, the moment depends on training. A following l, r or n colours the vowel up to 0.4 s ahead |
+| Liveliness | Slides into phrases, glides of 80 to 100 ms that begin inside the old note, notes that settle, arch and lean, vibrato that grows and wanders, tone that starts with air and blooms. The amounts lean on measurements of unaccompanied singing; no part of those recordings is in this project |
+| Radiation | Lips as a piston. The head behind them is a wall for short waves, so they leave twice as strong to the front (shelf at about 900 Hz) |
 | Breathing in | Negative lung pressure through wide open cords, turbulence at the cords, coloured by the same throat with the mouth half open |
 | Person | Tube length from height, age and sex. Cord length and thickness from age, sex and build. Narrow tube above the cords and the throat behind it from training, which gives the ring near 3 kHz |
-| Words | Spelling rules and a list of about 150 exceptions to sounds, 16 vowels and 20 consonants as targets for the tongue and lips, consonants before the beat, double consonants once, late glide in double vowels, longer and released consonants at the end of a line |
+| Words | Spelling rules and a list of about 150 exceptions to sounds, 16 vowels and 20 consonants, consonants before the beat, double consonants once, late glide in double vowels, longer and released consonants at the end of a line |
 | Piano strings | One to three stiff strings per key as sums of up to 84 (live) or 160 (render) partials, coupled through the bridge, which gives the quick first fall and the long after-ring |
 | Hammers | Mass and felt with F = K·x^p, solved implicitly against the moving string |
 | Piano body | 120 (live) or 248 (render) soundboard patterns fed at eight places of the bridge, up to 440 free strings that answer when the pedal is down, stretching waves in the bass strings |
@@ -69,6 +75,11 @@ If an iPhone stays silent, switch off silent mode.
 | Drumheads | Circular membrane modes with air load and radiation, tension that rises with amplitude, enclosed air between two heads, ten snare wires with contact |
 | Cymbals | Modes of a shallow shell, with point stiffening that passes energy to high modes |
 | Bars, bells | Tuned beam modes with resonator tubes (xylophone, marimba), lists of partials (cowbells, triangle, wood block) |
+| Church bells, tuned gongs, opera gongs | Rings of solid bronze with eight nodes, one Fourier order around the axis at a time (`design/bells.py`). The bell's inner profile is optimised until the partials stand at 0.5, 1, 1.2, 1.5 and 2. Radiation per pattern from a cylinder (bell) or an unbaffled dish (gong), friction in bronze, every pattern as a slightly split pair, steel clapper with Hertz contact |
+| Opera gongs, club kick | Stiffness that follows the square of the swing, so the pitch glides |
+| Tam-tams | Up to 800 patterns of a thin shell with point stiffening that passes energy upwards |
+| Pickup | Force of the string on the bridge |
+| DJ desk | Ladder filter with four tanh stages, solved without delay at 4x oversampling. Valve curve, 24 dB per octave isolator, three-resonance vowel tube, saturating echo with moving delay, turntable with inertia, slip mode and velocity-sensitive needle, look-ahead limiter |
 | Climate on strings and heads | Thermal expansion against string strain, moisture in gut and calfskin, stiffness of metal and wood |
 | Bell | Radiation resistance in parallel with radiation mass, monopole far field, low-pass for directivity |
 | Valves | The loop is inserted into the running simulation while the ports close and open (about 24 ms) |
@@ -84,6 +95,7 @@ If an iPhone stays silent, switch off silent mode.
 - Bore and bell sizes are typical values. The taper in between was computed by an optimiser so the resonances line up. No specific model was measured.
 - The vocal cords have two masses each, real ones have layers and a wave running over them. Vocal fry is not modelled. The change to head voice is a simple rule by pitch, not the result of muscle forces. The links from body to voice are averages, and nobody's real voice was copied.
 - The throat is a straight tube in the model, and tongue and jaw move by rules, not by simulated muscles.
+- The bell hangs still and is struck. Swinging, its Doppler shift and the yoke are missing. Its cross-section is a typical one, not a survey of a certain bell.
 - Singers do not understand what they sing. Stress inside a word and across a sentence follows the notes only.
 - Words follow spelling rules plus a short list of exceptions. A few words will be mispronounced.
 - The piano's soundboard, felt and dampers use typical values from the literature. Its overall colour was compared with recorded notes, not with one real instrument.
@@ -115,21 +127,23 @@ In a saved score, `mus` holds the style and the sliders, for the piece and optio
 
 ## Calibration against recordings
 
-Flute, oboe, clarinet, bassoon and the bowed strings were compared with the harmonic spectra of recorded notes from a free General MIDI sound bank (TimGM6mb). Lip position, slit, reed and body radiation were then adjusted until the spectra came close, on average within 5 to 8 dB per harmonic. The piano's colour and the choir's balance of low and high tones were compared with the same sound bank. The recordings served only as a yardstick. No recorded sound is part of this page.
+Flute, oboe, clarinet, bassoon and the bowed strings were compared with the harmonic spectra of recorded notes from a free General MIDI sound bank (TimGM6mb). Lip position, slit, reed and body radiation were then adjusted until the spectra came close, on average within 5 to 8 dB per harmonic. The piano's colour and the choir's balance of low and high tones were compared with the same sound bank. The solo man was compared syllable by syllable with one unaccompanied male voice singing the same verse: resonances of each vowel, loudness and colour of each consonant, length of breaths, glides in double vowels. The recordings served only as a yardstick. No recorded sound is part of this page.
 
 ## Rebuild
 
 Needs Node and, for changes to `engine.c` (winds), `rig.c` (strings and percussion), `voice.c` (singers) or `keys.c` (piano and organ), clang with `wasm-ld`.
 
 ```
-sh src/build.sh              # engine.c, rig.c, voice.c, keys.c -> engine.wasm
-node src/vowels.js write     # searches tongue and lip positions for every vowel
+sh src/build.sh              # engine.c, rig.c, voice.c, keys.c -> engine.wasm, fx.c -> fx.wasm
+python3 src/design/bells.py   # solves and tunes bell and gongs -> bells.json (needs numpy, scipy)
+node src/vowels.js write     # searches tongue and lip positions for every vowel, near the usual ones
+node src/consonants.js       # searches how each consonant bends the tongue, compares with typical resonances
 node src/pipes.js            # tunes and voices every organ stop, takes a few minutes
 node src/build.js            # everything -> index.html
 node src/pieces.js live reh  # checks that every note of the built-in pieces speaks in tune
 node src/scale.js all live   # plays a scale on every instrument at three loudness levels
 node src/alone.js floete live # every wind note on its own, out of silence
-node src/mixdown.js ros out.wav high singer  # renders a piece without a browser
+node src/mixdown.js ros out.wav high singer  # renders a piece without a browser. CACHE=folder keeps the dry players for quick remixes
 ```
 
 `src/design/` holds the scripts that shape instruments and calibrate the player.
@@ -145,8 +159,21 @@ node src/mixdown.js ros out.wav high singer  # renders a piece without a browser
 - Singers: one line in `CHOIR` in `voice.js`. Organ stops: one line in `STOPS` in `keys.js`, then `pipes.js`.
 - A new class: give it a player with `block`, `seek`, `halt`, `strobe` and `snap`, and return it from `makePlayer` in `rig.js`. The score, transport, room, mixer and render need no change.
 
+## Effects in a saved score
+
+A player may carry `fx`, the piece `dj`. Any setting can travel over time, in beats:
+
+```
+"fx": {"drive": 0.4, "cut": 0.3, "res": 0.8, "chop": "x.xx_x..", "auto": {"cut": [[0, 0.2], [32, 0.7], [32, 0.3, 0]]}}
+"dj": {"loud": 6, "auto": {"filt": [[0, -0.5], [16, 0]]}, "pads": [[15, 1, "roll", 0.25], [31, 2, "brake", 1.5]]}
+```
+
+A third number 0 means jump, otherwise the value glides. In `chop`, `x` or 1 to 9 opens the gate, `.` shuts it, `_` ties to the step before. The names and limits of all settings are in `FXD` and `DJD` in `src/dj.js`.
+
 ## Pieces
 
+- **Glockengoa**: psytrance in G minor for church bell, gongs, didgeridoo, electric guitar, double bass, violins and violas, written for this page
+- **Tiefenrausch**: dubstep in F minor for piano, bell, violins, a section of double basses, B♭ tuba, organ pedal and tam-tam, written for this page
 - **Stille Nacht, choir, organ and piano**: Franz Xaver Gruber and Joseph Mohr, 1818, newly set for this page for a solo voice, four-part choir, organ and grand piano
 - **Für Manfred**: a birthday song in slow swing for flugelhorn, clarinet, guitar, double bass and drums, written for this page
 - **Es ist ein Ros, fantasy for orchestra**: on the melody of the Speyer hymnal (1599) and the setting by Michael Praetorius (1609), newly composed for this page
@@ -166,6 +193,8 @@ node src/mixdown.js ros out.wav high singer  # renders a piece without a browser
 - [Review of vocal fold hydration](https://pmc.ncbi.nlm.nih.gov/articles/PMC2925668)
 - [Werner et al., Acoustics of breath noises in human speech](https://www.coli.uni-saarland.de/~moebius/documents/werner_etal_jslhr2023.pdf)
 - [Nakano et al., Breath sounds in singing](https://staff.aist.go.jp/t.nakano/Breath/)
+- [Birkholz, Modeling consonant-vowel coarticulation for articulatory speech synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3628899/)
+- [Saitou, Unoki and Akagi, An F0 control model for singing-voice synthesis](https://dspace02.jaist.ac.jp/dspace/bitstream/10119/18075/1/specom-final_Saitou2005.pdf)
 - [Assaneo and Trevisan, Revisiting the two-mass model of the vocal folds](https://arxiv.org/pdf/1312.2950v1)
 - [Chaigne and Askenfelt, Numerical simulations of piano strings](https://web.phys.ntnu.no/~stovneng/TFY4160_2007/oving8/numerical_simulations_of_pianostrings_I.pdf)
 - [Bensa et al., The simulation of piano string vibration](https://core.ac.uk/download/28975049.pdf)

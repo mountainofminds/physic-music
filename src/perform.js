@@ -112,5 +112,13 @@ function perform(score,INS,o){ // o: mus {style, traits…, tuning, take}
     const stop=Math.max(...x.n.map(n=>n.b+n.d));o.push([+(toSec(stop)+LEAD+.25+.5*q.warm).toFixed(4),0]);return o;});
   return {tracks:out,pedals,sec:toSec,beat:toBeat,end:toSec(end),phrases:P,lead:R.lead,keys:R.K,curve:{step:1/ST,tempo:i=>TPat(TP,i/ST)*mult[i],mult,level:lev,n:Math.min(N,Math.ceil(end*ST))}};
 }
+// what the DJ layer needs to know about the performance: seconds at every beat, the player's own notes, the strokes of the kick
+const beatTimes=pf=>{const n=Math.ceil(pf.beat(pf.end))+8,T=new Array(n+1);for(let k=0;k<=n;k++)T[k]=pf.sec(k)+.12;return T;};
+function fxOf(score,pf,INS,i){const t=score.tracks[i];if(!t||!t.fx)return null;const k=score.dj&&score.dj.kick!==undefined?score.dj.kick:score.tracks.findIndex(q=>q.ins==="clubkit"||q.ins==="schlagwerk"),K=[];
+  if(k>=0&&t.fx.pump!==undefined||t.fx.auto&&t.fx.auto.pump)for(const n of pf.tracks[k]||[])if(n.m===36||n.m===35)K.push(n.t);
+  return {fx:t.fx,T:pf.T||(pf.T=beatTimes(pf)),lev:INS[t.ins].mic||1,notes:pf.tracks[i].map(n=>[n.t,n.v]),keys:K};}
+// a bell rings on after the piece: the last three seconds fade
+const fadeRing=(I,o,r,sr)=>{if(!I.ring)return;const N=o.length,F=Math.min(N,Math.round(3*sr));for(let i=0;i<F;i++){const g=Math.pow(Math.sin(1.5708*i/F),2);o[N-1-i]*=g;r[N-1-i]*=g;}};
+const ringOf=(I,n)=>Math.max(n.d,I.ring||0),echoes=s=>s.tracks.some(t=>t.fx&&(t.fx.echo||t.fx.auto&&t.fx.auto.echo))||!!s.dj;
 const TPat=(T,b)=>{let i=T.length-1;while(i>0&&T[i].b>b)i--;return T[i].bpm;};
-if(typeof module!=="undefined")module.exports={perform,readScore,STYLES,TRAITS,TUNINGS,traits};
+if(typeof module!=="undefined")module.exports={fadeRing,beatTimes,fxOf,ringOf,echoes,perform,readScore,STYLES,TRAITS,TUNINGS,traits};

@@ -331,6 +331,6 @@ class Player{
   }
 }
 /*RIGS*/
-return {personOf,bodyOf,readWords,CON,VOWEL,VF1,Choir,pianoPitch,tractShape,tractResponse,artOf,PERSON,CHOIR,pianoBoard,pianoNote,along,PNO,organ:{STOPS,fluePipe,reedPipe,ORG,PIPES,pipe,mulOf},RUB,BODY,RAD_F,GEST,NV:13,climateCents,percModes,PERC,BOW,makePlayer,drumNote,buildPerc,membrane,plate,KIT,besselJ,jzero,barShape,PercRig,PercPlayer,emc,stringSpec,stringCoef,stringDrift,bodyModes,bodyResponse,StringRig,BowPlayer,PluckPlayer,drift,FAMILIES,famOf,defMat,snapNote,VS,FING3,FING4,gas,airAbs,MATERIALS,INSTRUMENTS,fingering,buildGrid,impedance,peaks,interpBell,radiusAt,lengths,loopLen,mpLen,Engine,Voice,Player,mtof,lipFor,QUALITY};
+return {along2,FXD,DJD,FxUnit,Deck,newFx,steps,cutHz,hzCut,VOWS,HITS,hitOf,shellD,SHELL,personOf,bodyOf,readWords,CON,VOWEL,VF1,Choir,pianoPitch,tractShape,tractResponse,artOf,PERSON,CHOIR,pianoBoard,pianoNote,along,PNO,organ:{STOPS,fluePipe,reedPipe,ORG,PIPES,pipe,mulOf},RUB,BODY,RAD_F,GEST,NV:13,climateCents,percModes,PERC,BOW,makePlayer,drumNote,buildPerc,membrane,plate,KIT,besselJ,jzero,barShape,PercRig,PercPlayer,emc,stringSpec,stringCoef,stringDrift,bodyModes,bodyResponse,StringRig,BowPlayer,PluckPlayer,drift,FAMILIES,famOf,defMat,snapNote,VS,FING3,FING4,gas,airAbs,MATERIALS,INSTRUMENTS,fingering,buildGrid,impedance,peaks,interpBell,radiusAt,lengths,loopLen,mpLen,Engine,Voice,Player,mtof,lipFor,QUALITY};
 }
 if(typeof module!=="undefined")module.exports=coreFactory;

@@ -1,12 +1,12 @@
 // ---------- singers ----------
 // tongue, jaw and lips for each vowel, found by vowels.js: [tongue place, tongue height, jaw, lip opening, lip length, larynx]
 const VOWEL=/*VOWELS*/{};
-const VF1={a:700,A:680,e:380,E:520,i:285,I:370,o:400,O:520,u:310,U:390,y:290,Y:370,2:390,9:510,"@":480,6:600};
+const VF1={a:725,A:720,e:380,E:520,i:285,I:370,o:400,O:520,u:310,U:390,y:290,Y:370,2:390,9:510,"@":450,6:640};
 // from person to body: age (years), height (cm), sex, build of the larynx (-1 light and high, 1 heavy and low), training, breathiness, roughness, teeth gap
-const PERSON={sex:"f",age:30,height:167,voice:0,training:.6,breath:.25,rough:.1,teeth:.4,vibrato:.5,moist:.75,diction:.6};
+const PERSON={sex:"f",age:30,height:167,voice:0,training:.6,breath:.25,rough:.1,teeth:.4,vibrato:.5,moist:.75,diction:.6,life:.6};
 function bodyOf(p){const m=p.sex==="m",grown=clamp01((p.age-12)/6),ch=2+.5*Math.min(12,p.age),old=clamp01((p.age-55)/35);
   const len=5.3+.058*p.height+(m?1.9*grown:0),lf=(ch+(m?16-8:10-8)*grown)*(1+.13*p.voice)*Math.pow(p.height/(m?178:grown>.5?167:130),.25);
-  return {len,ratio:.44+.02*grown+(m?.045*grown:0),wid:Math.pow(len/17.5,1.1),epi:(.75-.4*p.training)*Math.pow(len/17.5,.8),epl:(1.9+1.05*p.training)*len/17.5,phw:.05+.32*p.training,lf:lf/1000,thick:1+.18*p.voice,leak:.012+.05*p.breath+.03*old,rough:(.011+.035*p.rough+.02*old)*(1.6-.8*p.moist),zip:(.0035+.013*(1-p.training)+.03*p.breath)*(.55+.6*p.moist),old,f0:127*14/lf*.98};}
+  return {len,ratio:.44+.02*grown+(m?.045*grown:0),wid:Math.pow(len/17.5,1.1),epi:(.75-.4*p.training)*Math.pow(len/17.5,.8),epl:(1.9+.8*p.training)*len/17.5,phw:.05+.32*p.training,lf:lf/1000,thick:1+.18*p.voice,leak:.012+.05*p.breath+.03*old,rough:(.011+.035*p.rough+.02*old)*(1.6-.8*p.moist),zip:(.0018+.011*(1-p.training)+.03*p.breath)*(.55+.6*p.moist),old,f0:127*14/lf*.98};}
 const clamp01=x=>Math.max(0,Math.min(1,x));
 // ---- words. German and Latin spelling rules plus a list of words that do not follow them; /S t I l/ gives the sounds directly.
 // A comma allows a breath, a full stop or a new line asks for one, | forces one
@@ -55,18 +55,22 @@ function readWords(text,lang){const out=[];const T=String(text||"").replace(/\/(
     for(let i=0;i+1<R.length;i++){const a=R[i],b=R[i+1];if(a&&b&&a.off.length&&b.on.length&&a.off[a.off.length-1]==="s"&&b.on[0]==="z"){a.off=a.off.slice(0,-1);b.on=["s",...b.on.slice(1)];}else if(a&&b&&a.off.length&&b.on.length&&same(a.off[a.off.length-1],b.on[0]))a.off=a.off.slice(0,-1);}
     R.forEach((r,i)=>{if(r)out.push({...r,t:shown[i],w0:i===0?1:0,w1:i===R.length-1?1:0,br:i===R.length-1?pun:0,weak:WEAK.test(full)?1:0});});}
   return out;}
-// consonants: seconds, voiced, and which part of the mouth closes how far. la lips, ta tongue tip, tp its distance from the teeth, ba tongue back, bp its place, th teeth, hi hiss at the teeth, nose; st: a stop, rl: seconds of breath after it opens
-const CON={m:{d:.085,vo:1,la:0,nose:1.1},n:{d:.08,vo:1,ta:0,tp:.5,nose:1.1},N:{d:.09,vo:1,ba:0,bp:.62,nose:1.1},l:{d:.08,vo:1,ta:.30,tp:.5},r:{d:.095,vo:1,ta:.10,tp:.9,trill:1},R:{d:.05,vo:1,ta:.05,tp:.9,trill:2},j:{d:.065,vo:1,ba:.35,bp:.74},v:{d:.075,vo:1,la:.13,hi:.6},z:{d:.09,vo:1,ta:.12,tp:.25,th:.35,hi:1.2},
-  b:{d:.075,vo:1,la:0,st:1,rl:.006},d:{d:.06,vo:1,ta:0,tp:.5,st:1,rl:.006},g:{d:.065,vo:1,ba:0,bp:.62,st:1,rl:.01},p:{d:.105,la:0,st:1,rl:.035},t:{d:.10,ta:0,tp:.45,st:1,rl:.04},k:{d:.11,ba:0,bp:.62,st:1,rl:.045},f:{d:.115,la:.11,hi:.8},s:{d:.125,ta:.10,tp:.2,th:.3,hi:1.7},S:{d:.13,ta:.15,tp:1.1,th:.5,hi:1.1,round:.9},C:{d:.11,ba:.14,bp:.77,hi:.8},x:{d:.11,ba:.17,bp:.52,hi:1.1},h:{d:.075,gl:1},"?":{d:.04,gs:1}};
+// consonants: seconds, voiced, and which part of the mouth closes how far. la lips, ta tongue tip, tp its distance from the teeth, ba tongue back, bp its place, th teeth, hi hiss at the teeth, nose; vl: a little air through the nose keeps the cords going in b, d, g; st: a stop, rl: seconds of breath after it opens
+const CON={m:{d:.09,vo:1,la:0,nose:1.7},n:{d:.09,vo:1,ta:0,tp:.5,nose:1.7},N:{d:.095,vo:1,ba:0,bp:.62,nose:1.7},l:{d:.088,vo:1,ta:.42,tp:.5},r:{d:.095,vo:1,ta:.10,tp:.9,trill:1},R:{d:.05,vo:1,ta:.05,tp:.9,trill:2},j:{d:.09,vo:1,ba:.35,bp:.74},v:{d:.082,vo:1,la:.22,hi:.4},z:{d:.09,vo:1,ta:.12,tp:.25,th:.35,hi:1.2},
+  b:{d:.075,vo:1,vl:.4,la:0,st:1,rl:.006},d:{d:.06,vo:1,vl:.7,ta:0,tp:.5,st:1,rl:.006},g:{d:.065,vo:1,vl:.2,ba:0,bp:.62,st:1,rl:.01},p:{d:.105,la:0,st:1,rl:.035},t:{d:.10,ta:0,tp:.45,st:1,rl:.045},k:{d:.12,ba:0,bp:.62,st:1,rl:.06},f:{d:.115,la:.11,hi:.36},s:{d:.125,ta:.10,tp:.2,th:.3,hi:1.05},S:{d:.13,ta:.15,tp:1.1,th:.5,hi:1.1,round:.9},C:{d:.11,ba:.14,bp:.77,hi:.8},x:{d:.12,ba:.17,bp:.52,hi:.62},h:{d:.075,gl:1},"?":{d:.04,gs:1}};
 class SingRig{ // the body of one singer
   constructor(eng,slot,person,env,q,seed){this.e=eng;this.x=eng.x;this.s=slot;this.q=q;this.seed=seed;this.p=person;this.b=bodyOf(person);this.art=new Float32Array(this.x.memory.buffer,this.x.huArtPtr(),16);this.setEnv(env);}
-  setEnv(env){this.env=env;const b=this.b,p=this.p,c=331.4*Math.sqrt(1+34/273.15)*1.004;this.x.huInit(this.s,this.e.sr,this.q==="live"?1:2,c,b.len,b.ratio,b.epi,b.wid,b.lf,b.thick,this.seed);this.x.huTube(this.s,b.epl,b.phw);this.x.huZip(this.s,b.zip);this.x.huCouple(this.s,.28);this.x.huReg(this.s,1,p.moist,1);this.fresh=true;} // the air in the throat is always about 34 °C
+  setEnv(env){this.env=env;const b=this.b,p=this.p,c=331.4*Math.sqrt(1+34/273.15)*1.004;this.x.huInit(this.s,this.e.sr,this.q==="live"?1:2,c,b.len,b.ratio,b.epi,b.wid,b.lf,b.thick,this.seed);this.x.huTube(this.s,b.epl,b.phw);this.x.huZip(this.s,b.zip);this.x.huCouple(this.s,.34);this.x.huReg(this.s,1,p.moist,1);this.fresh=true;} // the air in the throat is always about 34 °C
 }
-const HX={br:16,kick:.25};
+// how a consonant bends the tongue body, jaw and lips of the vowels around it (posture, share), found by consonants.js
+const PULL={T:[0.767,1.454,0.429,1.3,0.138,0.478,0.64],S:[0.752,1.31,0.056,1.111,0.256,0.3,0.78],l:[0.7,0.358,0.201,1.3,0.164,0.376,0.64],r:[0.6,1.191,0.209,1.469,0.791,0.277,0.82],C:[0.804,1.648,0.103,2.37,0.15,0.266,0.88]},BQ={t:"T",d:"T",n:"T",s:"T",z:"T",S:"S",l:"l",r:"r",R:"r",j:"C",C:"C",k:"K",g:"K",N:"K",x:"K"};
+// where the back of the tongue meets the palate for k, g, ng, ch: the vowel decides
+const BACKP=v=>/[iyI]/.test(v)?.76:/[eEY29@]/.test(v)?.665:/[aA6]/.test(v)?.62:.60;
+const HX={br:10,kick:.25,lead:.056,body:.015};
 const HUMAN={ta:5.5,ba:5.5,tp:.5,bp:.62,th:2.4};
 class SingPlayer{
   constructor(rig,notes,opt,who){this.v=rig;this.opt=opt;this.R=seeded(who*7717+41);for(let i=0;i<5;i++)this.R();this.setNotes(notes);this.mem={};this.reset();}
-  reset(){this.k=0;this.cur=[.55,0,.2,2,0,5.5,.5,5.5,.62,2.4,0,1];this.vv=new Float64Array(12);this.vel=.0;this.a0=.2;this.ps=0;this.corr=0;this.vp=this.R()*6.28;this.lf=0;this.lfv=0;this.th=1;this.idle=9;this.j=0;this.jv=0;this.note=null;this.hi=0;this.kb=0;this.eff=1;}
+  reset(){this.k=0;this.cur=[.55,0,.2,2,0,5.5,.5,5.5,.62,2.4,0,1];this.cl=[9,5.5,.5,5.5,.62,2.4];this.bkey="";this.a0v=0;this.mu=new Float64Array(6);this.lp=0;this.lm=undefined;this.over=0;this.vel=.0;this.a0=.2;this.ps=0;this.corr=0;this.vp=this.R()*6.28;this.lf=0;this.lfv=0;this.th=1;this.idle=9;this.j=0;this.jv=0;this.note=null;this.hi=0;this.kb=0;this.eff=1;}
   setNotes(notes){const I=INSTRUMENTS[this.opt.ins]||INSTRUMENTS.sopran,W=readWords(this.opt.text||"",this.opt.lang),n=this.n=[],p=this.v.p,clear=.80+.40*p.diction;let w=-1;
     notes.forEach(a=>{let m=a.m;while(m<I.lo-3)m+=12;while(m>I.hi+3)m-=12;const q=n[n.length-1],mel=!!(a.s&&q&&a.t-q.t-q.d<.05);if(!mel)w++;const y=mel?q.y:W.length?W[w%W.length]:{on:[],v:[this.opt.vowel||"a"],off:[],t:"",w0:1,w1:1};n.push(gest({t:a.t,d:a.d,e:a.t+a.d,m,v:a.v,at:.5,re:.12,gl:.035,vb:1,vo:.25,c:0,sc:0,mel,y},a));});
     const C=this.C=[],Vt=this.Vt=[],B=this.B=[],N=n.length,len=(L,z)=>L.reduce((s,c)=>s+CON[c].d,0)*clear*(z||1);
@@ -81,63 +85,92 @@ class SingPlayer{
     n.forEach((a,k)=>{if(a.mel)return;let t=a.t1;Vt.push({t:t-.02,v:a.y.v[0],a});a.on.forEach((c,i)=>{const d=CON[c].d*a.q;C.push({t,e:t+d,c,a});t+=d;});});
     // ---- the end of each syllable: glide of the double vowel, then the closing consonants; at the end of a line they are longer and the last one is let go audibly
     n.forEach((a,k)=>{const nx=n[k+1];if(nx&&nx.mel)return;let g=a,i=k;while(g.mel)g=n[--i];const final=a.tail,L=a.y.off.filter(c=>CON[c]),D=len(L,final?1.25:1);let lim=nx?Math.min(a.e+(final&&!a.br?.05:0),nx.t1):a.e+.05;
-      if(a.br){const deep=Math.min(.62,Math.max(.24,.20+.05*(nx?(nx.t-a.t):4)+(nx.t-a.e>.3?.3:0))),be=nx.t1-.045;let bs=Math.max(be-deep,g.t+.55*(be-g.t));const stop=Math.min(a.e+D*.5,bs-.03);lim=Math.max(g.t+.5*(bs-g.t),stop);bs=Math.max(bs,lim+.03);if(be-bs>.10)B.push({t:Math.max(bs,be-.62),e:be});}
-      const room=Math.max(.05,lim-g.t),q=Math.min(1,.5*room/(D||1));let t=lim-D*q;a.voe=t;if(a.y.v[1]){const b=Math.min(a.y.v[1]==="6"?.20:.17,.42*(t-g.t));Vt.push({t:t-b,v:a.y.v[1],a});}
+      if(a.br){const deep=Math.min(.62,Math.max(.25,.12+.20*(nx?(nx.t-g.t):4)+(nx.t-a.e>.3?.2:0))),be=nx.t1-.066;let bs=Math.max(be-deep,g.t+.55*(be-g.t));const stop=Math.min(a.e+D*.5,bs-.03);lim=Math.max(g.t+.5*(bs-g.t),stop);bs=Math.max(bs,lim+.03);if(be-bs>.10)B.push({t:Math.max(bs,be-.62),e:be});}
+      const room=Math.max(.05,lim-g.t),q=Math.min(1,.5*room/(D||1));let t=lim-D*q;a.voe=t;if(a.y.v[1]){ // the glide of a double vowel: a trained singer rests on the first half, others move on early and rest on the second. An r melts in slowly
+        const len_=t-g.t,r6=a.y.v[1]==="6",b=r6?Math.min(.34,.42*len_):Math.max(.14,Math.min(len_-.12,(.80-.55*Math.pow(p.training,1.5))*len_));Vt.push({t:t-b,v:a.y.v[1],a,sl:len_>.35?1:0});}
       L.forEach((c,j)=>{const d=CON[c].d*clear*(final?1.25:1)*q,z=j===L.length-1;if(z&&!final&&nx&&nx.hold)return void(t+=d);C.push({t,e:t+d,c,a,co:1,fin:z&&final});t+=d;});
       if(!L.length&&a.y.v.length)a.voe=lim;a.off=t;});
-    if(N){const f=n[0];B.unshift({t:Math.max(0,f.t1-.62),e:f.t1-.05});}
+    if(N){const f=n[0];B.unshift({t:Math.max(0,f.t1-.62),e:f.t1-.066});}
     C.sort((a,b)=>a.t-b.t);Vt.sort((a,b)=>a.t-b.t);B.sort((a,b)=>a.t-b.t);
     // held closures: "ist da", "schläft tief" keep the tongue up and let go once
     for(let i=0;i+1<C.length;i++){const a=C[i],b=C[i+1];if(b.t-a.e>.002&&b.t-a.e<.12&&!b.co&&a.a!==b.a&&b.a.hold)b.t=a.e;}
-    for(const c of C){const K=CON[c.c],d=c.e-c.t;c.r=K.st?c.e-Math.min(d*.5,(c.fin?Math.max(.075,K.rl*2):K.rl)):c.e;if(c.fin&&K.st){c.e+=.03;}}
+    C.forEach((c,i)=>{const p=C[i-1];if(p&&!c.co&&!p.co&&p.a===c.a&&/[sSf]/.test(p.c)&&/[ptk]/.test(c.c))c.dry=1;});
+    for(const c of C){const K=CON[c.c],d=c.e-c.t;c.r=K.st?c.e-Math.min(d*.5,(c.fin?Math.max(.075,K.rl*2):c.dry?.014:K.rl)):c.e;if(c.fin&&K.st){c.e+=.03;}}
     this.kc=0;this.kv=0;}
   seek(t){this.reset();while(this.k<this.n.length&&(this.n[this.k].off||this.n[this.k].e)<t)this.k++;this.kc=0;this.kv=0;this.kb=0;this.stop=0;this.v.fresh=true;}
   halt(){this.stop=1;}strobe(){return -1;}
   get quiet(){return this.idle>.35;}
   block(t,n){
     const V=this.v,x=V.x,b=V.b,p=V.p,o=this.opt,dt=n/V.e.sr,N=this.n,R=this.R;
-    while(this.k<N.length&&t>=(N[this.k+1]?Math.min(N[this.k+1].t1-.004,(N[this.k].off||N[this.k].e)+.25):(N[this.k].off||N[this.k].e)+.25))this.k++;const a=N[this.k];
+    while(this.k<N.length&&t>=(N[this.k+1]?Math.min(N[this.k+1].t1-(N[this.k].tail?.045:.004),(N[this.k].off||N[this.k].e)+.25):(N[this.k].off||N[this.k].e)+.25))this.k++;const a=N[this.k];
     while(this.kc<this.C.length&&t>=this.C[this.kc].e)this.kc++;while(this.kv+1<this.Vt.length&&t>=this.Vt[this.kv+1].t)this.kv++;while(this.kb<this.B.length&&t>=this.B[this.kb].e)this.kb++;
     const c=this.C[this.kc],on=c&&t>=c.t-.006?c:null,br=!this.stop&&this.B[this.kb]&&t>=this.B[this.kb].t?this.B[this.kb]:null,near=!this.stop&&(a&&t>a.t1-.10&&t<(a.off||a.e)+.1||on||br);if(!near)this.idle+=dt;else this.idle=0;
     if(this.idle>.35){this.note=null;return null;}
     const vv=this.Vt[this.kv]&&(t>=this.Vt[this.kv].t?this.Vt[this.kv]:this.Vt[Math.max(0,this.kv-1)]),inb=!!br,VN=inb?"@":vv?vv.v:"@",P=VOWEL[VN]||VOWEL["@"],K=on?CON[on.c]:null,open=on&&t>=on.r;
     // ---- which note, how loud, which pitch. The new pitch is reached while the consonant sounds
-    const nx=N[this.k+1],sing=!this.stop&&!inb&&a&&t>=a.t1-.006&&t<Math.max(a.off===undefined?a.e:a.off,on?on.e:0,nx&&!a.tail?nx.t1:0),u=a?clamp01((t-a.t)/(a.d||1)):0,dy=a?loud(a,u)*(a.y.v[0]==="@"||a.y.v[0]==="6"?.86:a.y.weak?.94:1):.4;this.dyn=dy;
-    if(a&&this.note!==a){const f=this.note;this.note=a;if(!this.lf||this.gap){this.lf=Math.log2(mtof(a.m,o.a4))+a.c/1200-(a.sc||0)/1200*(1.2-p.training)*.8-.010;this.lfv=0;}if(f)this.mem[f.m]=this.corr;if(this.mem[a.m]!==undefined)this.corr+=.8*(this.mem[a.m]-this.corr);this.on=0;this.vr=(a.vr||5.55)+.35*gauss(R)*.6;this.va=1+.16*gauss(R);}
+    const nx=N[this.k+1],k_=this.k===0,sing=!this.stop&&!inb&&a&&t>=a.t1-(k_||N[this.k-1].tail?.040:.006)&&t<Math.max(a.off===undefined?a.e:a.off,on?on.e:0,nx&&!a.tail?nx.t1:0),u=a?clamp01((t-a.t)/(a.d||1)):0,dy=a?loud(a,u)*(a.y.v[0]==="@"||a.y.v[0]==="6"?.86:a.y.weak?.94:1):.4;this.dyn=dy;
+    if(a&&this.note!==a){const f=this.note;this.note=a;if(!this.lf||this.gap){const deep=(o.choir?.4:1)*p.life*Math.min(1,a.d/.5)*(70+95*Math.abs(gauss(R)));this.lf=Math.log2(mtof(a.m,o.a4))+a.c/1200-(a.sc||0)/1200*(1.2-p.training)*.8-.008-deep/1200;this.lfv=0;this.scoop=1e9;this.soft=1;}else this.soft=.35;if(f)this.mem[f.m]=this.corr;if(this.mem[a.m]!==undefined)this.corr+=.8*(this.mem[a.m]-this.corr);this.on=0;this.vr=(a.vr||5.55)+.3*gauss(R);this.va=Math.max(.25,1+.45*p.life*gauss(R));this.vd=a.vo*(1.25-p.vibrato)*(1+.7*p.life*(R()*2-.8));this.g1=gauss(R);this.g2=gauss(R);}
     this.gap=!sing;
     const voiced=sing&&(!K||(K.vo||K.gl&&t>on.e-.02)&&!(K.gs));if(sing)this.on+=dt;
-    if(a){const goal=Math.log2(mtof(a.m,o.a4))+a.c/1200,w=1/(a.mel?.030:.021);this.lfv+=dt*(w*w*(goal-this.lf)-1.72*w*this.lfv);this.lf+=dt*this.lfv;}
+    if(a){let goal=Math.log2(mtof(a.m,o.a4))+a.c/1200;const li=p.life*(o.choir?.65:1)*clamp01((a.d-.1)/.45),early=nx&&!a.tail&&Math.abs(nx.m-a.m)<13?.045*li:0,w=1/(t<(this.scoop||0)?.034+.012*li:(a.mel?.030:.025)+.020*li);if(this.scoop>1e8&&voiced&&t>a.t1)this.scoop=t+.22; // the slide into a phrase waits until the voice sounds
+     
+      // the way to the next note begins with a tiny swing the other way, then the voice sets out before the new syllable is there
+      if(early&&t>nx.t1-early)goal+=(nx.m-a.m)/12+(nx.c-a.c)/1200;else if(nx&&!a.tail&&t>nx.t1-early-.055&&t<nx.t1)goal-=Math.max(-.028,Math.min(.028,(nx.m-a.m)/12*.09));
+      // a held note is alive: it settles from below, arches, and leans a little one way
+      {const s=Math.max(0,t-a.t),q=Math.min(1,a.d/.7);goal+=li*q*(-24*Math.exp(-s/.18)+14*(this.g1||0)*Math.sin(Math.PI*u)+26*(this.g2||0)*(u-.5))/1200;}
+      if(K&&K.vo&&t<on.r)goal-=(K.nose?8:K.hi||K.st?34:14)/1200;if(this.scoop<1e8){this.lfv+=dt*(w*w*(goal-this.lf)-1.42*w*this.lfv);this.lf+=dt*this.lfv;}}
     // the unsteadiness every muscle has: a slow drift, a quicker flutter
     this.j=(this.j||0)*Math.exp(-dt/.05)+gauss(R)*Math.sqrt(2*dt/.05);this.j2=(this.j2||0)*Math.exp(-dt/.6)+gauss(R)*Math.sqrt(2*dt/.6);this.j3=(this.j3||0)*Math.exp(-dt/.25)+gauss(R)*Math.sqrt(2*dt/.25);const wob=(1.25-p.training)*(.5+(o.human===undefined?.6:o.human));
-    const long_=a?clamp01((a.d-.28)/.5):0,vd=a?p.vibrato*(o.choir?.75:1)*a.vb*long_*ease((t-a.t-a.vo*(1.25-p.vibrato)+.02)/.5)*ease((a.voe===undefined?a.e-t:a.voe-t)/.10+.25)*(this.va||1)*(1+.12*this.j3):0;this.vp+=2*Math.PI*((this.vr||5.6)-1.1*b.old+.22*this.j3)*dt;
-    const l2=this.lf+(vd*(.72+.45*dy)*56*(Math.sin(this.vp)+.06*Math.sin(2*this.vp+.7))+wob*(2.2*this.j+4.5*this.j2)+2.2*this.j2)/1200,f0=Math.pow(2,l2);
+    const long_=a?clamp01((a.d-.28)/.5):0,vd=a?p.vibrato*(o.choir?.75:1)*a.vb*long_*ease((t-a.t-(this.vd||0)+.02)/(.45+.35*p.life))*ease((a.voe===undefined?a.e-t:a.voe-t)/.10+.25)*(this.va||1)*(1+(.12+.16*p.life)*this.j3)*(1-.25*p.life+.5*p.life*u):0;this.vp+=2*Math.PI*((this.vr||5.6)-1.1*b.old+(.22+.2*p.life)*this.j3+p.life*(clamp01((t-(a?a.t:t))/1.3)-.5)*.8)*dt;
+    const l2=this.lf+(vd*(.62+.55*dy)*50*(Math.sin(this.vp)+.06*Math.sin(2*this.vp+.7))+wob*(2.2*this.j+4.5*this.j2)+2.2*this.j2)/1200,f0=Math.pow(2,l2);
     // ---- register: high notes are sung with a thinner edge of the cords, women change over gradually above about E4
     const wm=p.sex==="m"&&p.age>14,hd=clamp01((Math.log2(f0/b.f0)-(wm?1.05:.55)-.12*(1-p.training))/(wm?1.5:.85))*(wm?.55:1),thk=1-.52*hd;this.th+=(thk-this.th)*(1-Math.exp(-dt/.05));
-    const Qn=Math.max(.45,f0/b.f0),Q=Qn*Math.pow(2,this.corr);
+    const Qn=Math.max(.45,f0/b.f0),Q=Qn*Math.pow(2,this.corr-.055-.15*dy+.033*(Math.min(4.5,Qn)-1));
     // ---- breath and cords
-    const scale=Math.pow(b.lf/.014,2),pth=(470+80*Q+20*Q*Q)*(1+.4*hd)*this.eff*(1.22-.30*p.moist),at=a?ease((t-(a.t1-.006))/(.025+.10*a.at*a.at)):0,last=a&&a.tail,re=last&&!on?ease(((a.off||a.e)+.03-t)/(.05+.55*a.re)):1;
-    let ps=sing?pth*(1.10+2.35*Math.pow(dy,1.3))*(1.16-.28*hd)*(.6+.4*at)*(.45+.55*re):0,a0=scale*((.066-.046*dy)*(1-hd)+(.082-.030*dy)*hd+.05*p.breath),ch=scale*b.leak*(1.5-dy)*(1+.5*hd),tee=.3,asp=.28+1.3*p.breath;
+    const scale=Math.pow(b.lf/.014,2),pth=(470+80*Q+20*Q*Q)*(1+.4*hd)*this.eff*(1.22-.30*p.moist),at=a?ease((t-(a.t1-(k_||N[this.k-1].tail?.040:.006)))/(.025+.10*a.at*a.at)):0,last=a&&a.tail,re=last&&!on?ease(((a.off||a.e)+.03-t)/(.05+.55*a.re)):1;
+    let ps=sing?pth*(.92+3.3*Math.pow(dy,1.25))*(1.16-.28*hd)*(.6+.4*at)*(.45+.55*re):0,a0=scale*((wm?.056-.040*dy:.040-.036*dy)*(1-hd)+(.046-.032*dy)*hd+.05*p.breath),ch=scale*b.leak*(1.5-dy)*(1+.5*hd),tee=.05,asp=(5+14*p.breath)*Math.pow(.014/b.lf,1.5);asp=Math.max(4,asp*Math.min(1,Math.pow(.06*scale/Math.max(this.a0,.01*scale),2)));
     if(inb){const q=ease((t-br.t)/.07)*ease((br.e-t)/.05);ps=-(150+330*Math.min(1,.45/(br.e-br.t+.05)))*q;a0=scale*(.35+.95*q);ch=scale*.02;}
     else if(!sing)a0=scale*.35;
     else if(K&&K.gs){a0=scale*-.02;ch=0;ps*=1.05;}
-    else if(K&&!K.vo){const fin=on.fin,w=(K.gl?.24:K.st?(open?.17:.15):.19)*Math.max(1,Math.min(3.2,Math.pow(pth/650,.9)));a0=scale*w;ch+=scale*.02;asp=K.gl?18:open?9:1;ps=Math.max(ps,pth*(1.5+1.1*dy))*(K.gl?1.05:1.12);if(fin&&open)ps*=ease((on.e-t)/.06);if(!K.st&&!on.fin&&t>on.e-.022)a0=scale*.6*w;if(on.fin&&!K.st)ps*=ease((on.e-t)/.05);}
-    // ---- posture: vowel of the syllable, closures of the consonant on top, a wider jaw when the pitch climbs above the first resonance
-    const F1=(VF1[VN]||480)*17.5/b.len*(.98+.12*(17.5-b.len)/3),up=inb?0:Math.max(0,Math.log2(f0/(.80*F1))),T=[P[0]+(.42-P[0])*Math.min(.5,.55*up),P[1]*(1-Math.min(.75,.8*up)),P[2]+1.5*Math.min(1.1,up),Math.min(6,P[3]*(1+1.2*up)+1.6*up),P[4]*(1-Math.min(1,up)),HUMAN.ta,HUMAN.tp,HUMAN.ba,HUMAN.bp,HUMAN.th+up,P[5]*(1-Math.min(1,up)),1],S=this.cur;let nose=inb?.55:0,hiss=tee;if(inb){T[2]=.25;T[3]=2.4;T[4]=0;}
-    if(!sing&&!inb&&!on){T[3]=1.6;T[2]=0;} // between phrases the mouth rests half open
-    const cl=K&&K.st;if(K&&!K.gs&&!K.gl&&(cl?!open:t<on.e-(K.vo?.012:.016))){if(K.la!==undefined)T[3]=K.la;if(K.round)T[3]=Math.min(T[3],K.round),T[4]=.7;if(K.ta!==undefined){T[5]=K.ta;T[6]=K.tp;}if(K.trill){const q=K.trill===2?(t-on.t<.024?.2:.8):((t-on.t)*25)%1;T[5]=q<.45?.02:1.4;}if(K.ba!==undefined){T[7]=K.ba;T[8]=K.bp;}if(K.th!==undefined){T[9]=K.th*(.7+.8*p.teeth);T[2]=Math.min(T[2],-.35);}nose=K.nose||0;hiss=K.hi===undefined?hiss:K.hi*(.75+.5*p.diction)*(.8+.5*p.teeth);}
-    else if(cl&&open&&!K.vo){const z=Math.min(1,(t-on.r)/Math.max(.02,on.e-on.r));hiss=.75;if(K.ta!==undefined)T[5]=.10+1.2*z*z,T[6]=.35;if(K.la!==undefined)T[3]=Math.min(T[3],.25+3*z);if(K.ba!==undefined)T[7]=.16+1.4*z*z,T[8]=K.bp;if(on.fin){T[2]=Math.min(T[2],0);}}
-    const nc=this.C[this.kc+(on?1:0)];if(!nose&&nc&&CON[nc.c].nose&&nc.t-t<.06&&!inb)nose=.28; // the soft palate starts early
-    if(nc&&!on&&!inb&&nc.t-t<.07){const k=CON[nc.c],q=1-(nc.t-t)/.07;if(k.round)T[4]+=.35*q;} // lips get round before "sch"
-    // tongue, jaw and lips have mass: they start and stop softly. Tips and lips close quickly
-    const TC=[.021,.021,.022,.018,.024,.009,.02,.011,.03,.016,.04,.05],fast=K&&K.trill?.006:0,wet=.8+.4*p.moist;for(let i=0;i<12;i++){
-      if((i===6&&(!K||K.ta===undefined)&&S[5]<4)||(i===8&&(!K||K.ba===undefined)&&S[7]<4))continue;
-      if(i===5||i===7||i===3){let tc=i===5&&fast?fast:TC[i];if(T[i]>S[i]&&S[i]<1)tc*=.6*wet;const k=1-Math.exp(-dt/tc),g=v=>Math.sqrt(Math.max(0,v)),y=g(S[i])+Math.max(-105*dt,Math.min((K&&K.trill?150:g(S[i])<.75?(cl?46:34)/wet:90)*dt,(g(T[i])-g(S[i]))*k));S[i]=T[i]<.03&&y<.12?0:y*y;}
-      else{const w=1/TC[i];this.vv[i]+=dt*(w*w*(T[i]-S[i])-2*w*this.vv[i]);S[i]+=dt*this.vv[i];}}
-    this.vel+=(nose-this.vel)*(1-Math.exp(-dt/.018));this.a0+=(a0-this.a0)*(1-Math.exp(-dt/(voiced?.013:.009)));this.ps+=(ps-this.ps)*(1-Math.exp(-dt/(inb?.03:.014)));this.hi+=(hiss-this.hi)*(1-Math.exp(-dt/.01));
-    for(let i=0;i<12;i++)V.art[i]=S[i];if(this.v.fresh)V.art[3]=Math.max(.3,V.art[3]);x.huShape(V.s);x.huReg(V.s,this.th,p.moist,HX.br*(o.choir?.7:1));x.huSet(V.s,this.ps,Q,this.a0,ch,this.vel>.01?this.vel*b.wid:0,b.rough*(1.4-dy),this.hi,asp);if(V.fresh){x.huSnapArea(V.s);V.fresh=false;}
+    else if(K&&!K.vo){const fin=on.fin;ch+=scale*.02;asp=K.gl?15:open?5:.7;ps=Math.max(ps,pth*(1.5+1.1*dy))*(K.gl?1.05:1.12);if(fin&&open)ps*=ease((on.e-t)/.06);if(on.fin&&!K.st)ps*=ease((on.e-t)/.05);}
+    else if(K&&K.vo){if(K.hi){a0+=scale*.028;ps*=.95;}else if(K.nose)ps*=1.15;else if(!K.st)ps*=K.trill?.9:1;}
+    // the tone begins with a little more air, then blooms; at the end of a line the air comes back
+    if(sing&&a&&!inb){const s=t-a.t1,li=p.life*(o.choir?.8:1);this.soft0=(this.soft||0)*li;a0+=scale*(.026*this.soft0*Math.exp(-Math.max(0,s-.03)/.085)+(last?.030*li*(1-re):0));if(a.d>.35)ps*=1+.13*li*(Math.sin(Math.PI*Math.pow(clamp01((t-a.t)/(a.d||1)),.75))-.45);}
+    // singers listen to their loudness too: a vowel that rings far more than its neighbours gets a little less breath
+    ps*=(1-Math.min(.4,.055*Math.max(0,this.over||0)))*(1+.018*(.6+wob)*(this.j3+.7*this.j));
+    // the cords open and close for voiceless sounds in one soft movement that starts before the mouth is there
+    if(sing&&!inb){const tg=t+.022;let kg=null;for(let i=Math.max(0,this.kc-1);i<this.C.length&&this.C[i].t<=tg;i++)if(tg<this.C[i].e)kg=this.C[i];const G=kg&&CON[kg.c];if(G&&!G.vo&&!G.gs){const og=tg>=kg.r,w=(G.gl?.24:G.st?(kg.dry?.10:og?.17:.15):.19)*Math.max(1,Math.min(3.2,Math.pow(pth/650,.9)));a0=scale*w*(!kg.fin&&(G.st?kg.dry&&og:tg>kg.e-.016)?.55:1);}}
+    // ---- posture. The body of the tongue with jaw and lips flows from vowel to vowel, each consonant pulls it towards its own shape
+    const C=this.C,cs=[];for(let i=Math.max(0,this.kc-2);i<C.length&&C[i].t<t+.40;i++)cs.push(C[i]);
+    const tb=t+HX.lead;let vb=this.kv;while(vb+1<this.Vt.length&&tb>=this.Vt[vb+1].t)vb++;const Vb=this.Vt[vb],VB=inb?"@":Vb&&tb>=Vb.t?Vb.v:Vb&&vb>0?this.Vt[vb-1].v:Vb?Vb.v:"@",PB=VOWEL[VB]||VOWEL["@"];let cb=null;for(const q of cs)if(tb>=q.t-.03&&tb<(CON[q.c].st?q.r:q.e)+.036&&!inb&&(!cb||BQ[q.c]))cb=q;
+    const F1=(VF1[VB]||480)*17.5/b.len*(.98+.12*(17.5-b.len)/3),up=inb?0:Math.round(25*Math.max(0,Math.log2(f0/(.80*F1))))/25,rest=!sing&&!inb&&!cb&&!(a&&t>a.t1-.09);
+    // no muscle holds still: tongue, jaw, lips and voice box drift a little all the time, the voice box also rides on the vibrato, and a long vowel opens slowly
+    const M=this.mu,qm=Math.sqrt(2*dt/.22);for(let i=0;i<6;i++)M[i]+=gauss(R)*qm-M[i]*dt/.22;this.mt=(this.mt||0)+dt;
+    const key=VB+up+(cb?cb.c:"")+(inb?1:0)+(rest?1:0);if(key!==this.bkey||V.fresh||this.mt>.007){this.bkey=key;this.mt=0;const u1=Math.min(1,up),W=[PB[0]+(.42-PB[0])*Math.min(.5,.55*up),PB[1]*(1-Math.min(.75,.8*up)),PB[2]+1.5*Math.min(1.1,up),Math.min(6,PB[3]*(1+1.2*up)+1.6*up),PB[4]*(1-u1),PB[5]*(1-u1)],mw=.6+.8*(1-p.training)+.4*(o.human===undefined?.6:o.human),op=a?clamp01((t-a.t-.05)/.5)*(1-u):0,uv=a?clamp01((t-a.t)/Math.max(.1,(a.voe||a.e)-a.t)):0,sh=a&&a.d>.4&&!inb?uv*uv*(a.tail?1:.6)*(1-.5*p.training):0;W[0]+=.009*mw*M[0];W[1]*=1+.035*mw*M[1];W[2]+=.035*mw*M[2]+.12*op-.42*sh;W[3]*=(1+(.05*mw*M[3]+.10*op))*(1-(W[3]<1.2?.06:.28)*sh);W[4]=Math.max(0,W[4]+.02*mw*M[4]);W[5]+=.035*mw*M[5]-.05*(vd||0)*Math.sin(this.vp);if(inb){W[2]=.3;W[3]=2.4;W[4]=0;}if(rest){W[2]=.05;W[3]=1.5;}
+      const go=(q,w)=>{for(let i=0;i<6;i++)V.art[i]=q[i];V.art[6]=1;x.huBody(V.s,w);};go(W,1);this.bt=W;
+      // an l, r or n that closes the syllable colours the vowel long before it is there, and an opening one lingers
+      if(!cb&&!inb&&a&&a.d>.3)for(const q of cs){const bk=BQ[q.c];if(!bk||bk==="K")continue;const D=q.c==="l"?.36:/[rR]/.test(q.c)?.24:.13,L=Math.min(D,.45*a.d),z=q.t>t?(q.co?1-(q.t-tb)/L:0):.8*Math.exp(-(t-q.e)/.07);if(z>.04){const w=.55*Math.min(1,z)*Math.min(1,1.22*PULL[bk][6]);go(PULL[bk],w);this.bt=this.bt.map((y,i)=>y+w*(PULL[bk][i]-y));}}
+     const bq=cb&&BQ[cb.c];if(bq){const ease_=1-.45*Math.min(1,up),bpv=BACKP(VB),q=bq==="K"?[bpv>.68?.8:.6,2.2,-.1,W[3],W[4],.3]:PULL[bq],w=(bq==="K"?(bpv>.65?.36:.6):Math.min(.95,1.22*q[6]))*ease_;go(q,w);this.bt=W.map((z,i)=>z+w*(q[i]-z));}}
+    x.huMove(V.s,V.fresh?1:1-Math.exp(-dt/(HX.body*(!cb&&Vb&&Vb.sl&&tb<Vb.t+.22?2.1:1))));
+    // closures: every part of the mouth keeps its own time, so they overlap
+    const S=this.cl,T=[9,HUMAN.ta,S[2],HUMAN.ba,S[4],HUMAN.th+up],who=[null,null,null];let nose=inb?.5:0,hiss=tee,vib=0;
+    for(const q of cs){const k=CON[q.c],end=k.st?q.r:q.e-(k.vo?.010:.014);if(t<q.t-.030||t>=end)continue;
+      if(k.la!==undefined){T[0]=k.la;who[0]=k;}if(k.round)T[0]=Math.min(T[0],k.round+.3);if(k.ta!==undefined){T[1]=k.ta;T[2]=k.tp;who[1]=k;if(k.trill){const z=k.trill===2?(t-q.t<.022?.2:.8):((t-q.t)*25)%1;T[1]=t<q.t-.012?1.2:z<.45?.02:1.4;vib=1;}}if(k.ba!==undefined){T[3]=k.ba;T[4]=q.c==="C"||q.c==="j"?.77:BACKP(VB)-(q.c==="x"&&/[aA]/.test(VB)?.04:0);who[2]=k;}if(k.th!==undefined)T[5]=k.th*(.7+.8*p.teeth);}
+    const cl=K&&K.st;if(K&&!K.gs&&!K.gl){if(!cl||!open){nose=K.nose&&t<on.e-.018?K.nose:cl&&K.vo&&t<on.r-.014?Math.max(nose,K.vl):nose;hiss=K.hi===undefined?hiss:K.hi*(.75+.5*p.diction)*(.8+.5*p.teeth);}
+      else if(!K.vo){const z=Math.min(1,(t-on.r)/Math.max(.02,on.e-on.r));hiss=on.fin||on.co?.38:.6;if(K.ta!==undefined)T[1]=Math.min(T[1],.10+1.4*z*z),T[2]=.4;if(K.la!==undefined)T[0]=Math.min(T[0],.25+3.5*z);if(K.ba!==undefined)T[3]=Math.min(T[3],.14+1.4*z*z);}}
+    for(const q of cs)if(CON[q.c].nose&&q.t>t&&q.t-t<.065&&!inb)nose=Math.max(nose,.30); // the soft palate starts early
+    const wet=.8+.4*p.moist,TC=[.013,.010,.02,.014,.03,.016];for(let i=0;i<6;i++){if((i===2&&!who[1]&&S[1]<4)||(i===4&&!who[2]&&S[3]<4))continue;
+      if(i===0||i===1||i===3){const g=v=>Math.sqrt(Math.max(0,v)),opening=T[i]>S[i],tc=vib&&i===1?.006:opening&&S[i]<1?TC[i]*.75*wet:TC[i],s0=g(S[i]),y=s0+Math.max(-(vib?150:105)*dt,Math.min((vib?150:s0<.75?52/wet:90)*dt,(g(T[i])-s0)*(1-Math.exp(-dt/tc))));S[i]=T[i]<.03&&y<.12?0:y*y;}
+      else S[i]+=(T[i]-S[i])*(1-Math.exp(-dt/TC[i]));}
+    // a copy of the posture for the drawing
+    {const c=this.cur,h=1-Math.exp(-dt/.045),B=this.bt;for(let i=0;i<5;i++)c[i]+=(B[i]-c[i])*h;c[10]+=(B[5]-c[10])*h;c[5]=S[1];c[6]=S[2];c[7]=S[3];c[8]=S[4];c[9]=S[5];if(S[0]<8)c[3]=Math.min(c[3],S[0]);}
+    for(let i=0;i<6;i++)V.art[7+i]=S[i];
+    this.vel+=(nose-this.vel)*(1-Math.exp(-dt/.018));{const w=1/.011,m=Math.max(1,Math.ceil(dt/.004)),h=dt/m;for(let i=0;i<m;i++){this.a0v+=h*(w*w*(a0-this.a0)-2*w*this.a0v);this.a0+=h*this.a0v;}}this.ps+=(ps-this.ps)*(1-Math.exp(-dt/(inb?.03:.024)));this.hi+=(.64*hiss-this.hi)*(1-Math.exp(-dt/.01));
+    x.huShape(V.s);x.huReg(V.s,this.th,p.moist,HX.br*(o.choir?.9:1.9));x.huSet(V.s,this.ps,Q,this.a0,ch,this.vel>.01?this.vel*b.wid:0,b.rough*(1.4-dy),this.hi,asp);if(V.fresh){x.huSnapArea(V.s);V.fresh=false;}
     if(voiced&&this.ps>.9*pth&&t>(this.tk||0)){const f=x.huGet(V.s,0),w=x.huGet(V.s,11)/(V.e.sr*(V.q==="live"?1:2));if(w>2.3/f0){x.huKick(V.s,HX.kick*b.lf/.014);this.tk=t+.010;if(this.on>.03)this.eff=Math.min(1.7,this.eff+.07);}else this.eff+=(1-this.eff)*dt/.9;}if(t<(this.tk||0)-.1)this.tk=0;
     x.huProcess(V.s,n);const O=V.e.out;if(!isFinite(O[n-1])||Math.abs(O[n-1])>200){this.restarts=(this.restarts||0)+1;V.setEnv(V.env);O.fill(0,0,n);O.fill(0,1024,1024+n);return O;}
     // ---- the ear
+    if(voiced&&!K&&this.on>.12){let e=0;for(let i=0;i<n;i+=2)e+=O[i]*O[i];this.lp=(this.lp||0)+(2*e/n-(this.lp||0))*(1-Math.exp(-dt/.07));const L=10*Math.log10(this.lp+1e-9)-16*dy;if(this.lm===undefined)this.lm=L+4;this.lm+=(L-this.lm)*(1-Math.exp(-dt/2.5));const e2=L-this.lm-4;this.over=(this.over||0)+(Math.max(0,e2)-(this.over||0))*(1-Math.exp(-dt/.08));}else this.over=(this.over||0)*Math.exp(-dt/.4);
     const cnt=x.huGet(V.s,1);if(cnt!==this.cnt){this.cnt=cnt;const f=x.huGet(V.s,0);if(voiced&&this.on>.02&&f>40&&this.ps>.7*pth){const e=Math.log2(f0/f);if(Math.abs(e)<.9)this.corr=Math.max(-.7,Math.min(.9,this.corr+Math.max(-.05,Math.min(.05,e))*(this.on<.14?.34:.10)));this.hz=f;}}
     this.voiced=voiced;this.ph=inb?"":on?on.c:vv?vv.v:"";return O;}
   snap(){const V=this.v,x=V.x,n=x.huGet(V.s,5);return {A:Array.from(new Float32Array(x.memory.buffer,x.huArea(V.s,0),n)),art:this.cur.slice(0,12),vel:this.vel,hz:this.voiced?this.hz:0,gap:x.huGet(V.s,2),ps:this.ps,ph:this.ph,syl:this.note?this.note.y.t:"",len:V.b.len,lf:V.b.lf};}
@@ -145,17 +178,17 @@ class SingPlayer{
 
 // four voices of a choir, a children's choir and solo singers. person: the typical member; every singer differs a little
 const CHOIR={
-  sopran:{name:"Sopranos, choir",lo:57,hi:81,voices:{live:3,high:7},mic:4.6,person:{sex:"f",age:32,height:166,voice:-.6,training:.6,breath:.22,rough:.05,teeth:.4,vibrato:.4}},
-  alt:{name:"Altos, choir",lo:53,hi:74,voices:{live:3,high:6},mic:4.6,person:{sex:"f",age:38,height:169,voice:.55,training:.6,breath:.22,rough:.08,teeth:.4,vibrato:.4}},
-  tenor:{name:"Tenors, choir",lo:47,hi:69,voices:{live:3,high:6},mic:5.7,person:{sex:"m",age:36,height:176,voice:-.75,training:.65,breath:.18,rough:.08,teeth:.4,vibrato:.4}},
-  chorbass:{name:"Basses, choir",lo:40,hi:64,voices:{live:3,high:6},mic:5.6,person:{sex:"m",age:44,height:183,voice:.6,training:.62,breath:.18,rough:.12,teeth:.4,vibrato:.38}},
-  kinder:{name:"Children's choir",lo:58,hi:79,voices:{live:3,high:8},mic:5.2,person:{sex:"f",age:10,height:141,voice:0,training:.35,breath:.35,rough:.05,teeth:.6,vibrato:.05}},
-  solistin:{name:"Woman, solo voice",lo:57,hi:84,voices:{live:1,high:1},mic:2.7,person:{sex:"f",age:33,height:168,voice:-.45,training:.9,breath:.12,rough:.03,teeth:.4,vibrato:.75}},
-  solist:{name:"Man, solo voice",lo:43,hi:69,voices:{live:1,high:1},mic:3.1,person:{sex:"m",age:38,height:181,voice:-.1,training:.9,breath:.1,rough:.05,teeth:.4,vibrato:.7}}};
+  sopran:{name:"Sopranos, choir",lo:57,hi:81,voices:{live:3,high:7},mic:3.3,person:{sex:"f",age:32,height:166,voice:-.6,training:.6,breath:.22,rough:.05,teeth:.4,vibrato:.4}},
+  alt:{name:"Altos, choir",lo:53,hi:74,voices:{live:3,high:6},mic:3.6,person:{sex:"f",age:38,height:169,voice:.55,training:.6,breath:.22,rough:.08,teeth:.4,vibrato:.4}},
+  tenor:{name:"Tenors, choir",lo:47,hi:69,voices:{live:3,high:6},mic:4.3,person:{sex:"m",age:36,height:176,voice:-.75,training:.65,breath:.18,rough:.08,teeth:.4,vibrato:.4}},
+  chorbass:{name:"Basses, choir",lo:40,hi:64,voices:{live:3,high:6},mic:5.0,person:{sex:"m",age:44,height:183,voice:.6,training:.62,breath:.18,rough:.12,teeth:.4,vibrato:.38}},
+  kinder:{name:"Children's choir",lo:58,hi:79,voices:{live:3,high:8},mic:4.2,person:{sex:"f",age:10,height:141,voice:0,training:.35,breath:.35,rough:.05,teeth:.6,vibrato:.05}},
+  solistin:{name:"Woman, solo voice",lo:57,hi:84,voices:{live:1,high:1},mic:2.3,person:{life:.85,sex:"f",age:33,height:168,voice:-.45,training:.9,breath:.12,rough:.03,teeth:.4,vibrato:.75}},
+  solist:{name:"Man, solo voice",lo:43,hi:69,voices:{live:1,high:1},mic:2.7,person:{life:.85,sex:"m",age:38,height:181,voice:-.1,training:.5,breath:.2,rough:.05,teeth:.4,vibrato:.35}}};
 FAMILIES.voice={name:"Voices",mats:["flesh"]};MATERIALS.flesh={name:"Muscle and mucosa"};
 for(const k in CHOIR)Object.assign(CHOIR[k],{rig:1,kind:"sing",family:"voice",key:"C",angle:0,poly:false,mats:["flesh"],mat:"flesh",fam:"voice"});
 Object.assign(INSTRUMENTS,CHOIR);
-const personOf=(ins,p)=>({moist:PERSON.moist,diction:PERSON.diction,...INSTRUMENTS[ins].person,...(p||{})});
+const personOf=(ins,p)=>({moist:PERSON.moist,diction:PERSON.diction,life:PERSON.life,...INSTRUMENTS[ins].person,...(p||{})});
 class Choir{ // several people, each with an own body, ear and sense of time
   constructor(eng,idx,d,q){const I=INSTRUMENTS[d.ins],K=eng.sing(idx,(d.opt.voices||I.voices)[q==="live"?"live":"high"]),base=personOf(d.ins,d.opt.person),tg=d.opt.together===undefined?.7:d.opt.together;this.out=new Float32Array(2048);this.o={...d.opt,ins:d.ins,choir:K.length>1};this.g=1/Math.sqrt(K.length);const s=this;
     this.A=K.map((slot,k)=>{const R=seeded(613*(k+1)+d.ins.length*97+d.ins.charCodeAt(0)*31+(d.opt.who||0)*7);for(let i=0;i<6;i++)R();const z=K.length>1?1:0,p={...base,height:base.height+z*gauss(R)*4.5,age:Math.max(6,base.age+z*gauss(R)*(base.age>16?6:1)),voice:base.voice+z*gauss(R)*.16,training:clamp01(base.training+z*gauss(R)*.08),breath:clamp01(base.breath+z*gauss(R)*.08),teeth:clamp01(base.teeth+z*gauss(R)*.12),vibrato:clamp01(base.vibrato*(1+z*.3*gauss(R)))};

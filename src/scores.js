@@ -535,7 +535,112 @@ SCORES.heilige=()=>{
   for(const [b,d,u]of[[0,3,"F3 A3 C4 F4"],[3,4.5,"E3 G3 C4 E4"]])u.split(" ").forEach(m=>T.orgel.push({b:(a4+4)*3+b,d,m:Math.max(36,nm(m)),v:.24}));T.pedal.push({b:(a4+4)*3,d:7.5,m:36,v:.24});
   line(a4+4,"C4+C3:1 F4:1 A4:1 C5:1 F5:1 A5:1 C4+C3:1 G4:1 C5:1 E5:1 G5:1 C6:1 E6:1 G6:1 C7:3",.27);
   const O=[["solistin",0,.95],["sopran",-.45,.85],["alt",-.15,.9],["tenor",.18,.9],["chorbass",.48,1.1],["klavier",-.08,.66],["orgel",0,.55],["pedal",.05,.8]];
-  return {name:"Stille Nacht, choir, organ and piano",bpm:66,bar:3,env:{room:"kirche",wet:80,t:16},mus:{style:"singer",tuning:"equal",free:.5},phrases:[4,8,12,14,16,18,22,26,28,31,35,39,41,43,47].map(b=>b*3),tracks:O.map(([k,pan,gain])=>({ins:k,pan,gain,...(W[k]?{text:W[k].join(" ")}:{}),...(k==="solistin"?{role:"lead"}:{}),...(k==="sopran"?{leads:[[a2*3,i2*3],[a4*3,(a4+6)*3]]}:{}),notes:T[k].sort((a,b)=>a.b-b.b||a.m-b.m)}))};
+  return {name:"Stille Nacht, choir, organ and piano",bpm:66,bar:3,env:{room:"kirche",wet:66,t:16},mus:{style:"singer",tuning:"equal",free:.5},phrases:[4,8,12,14,16,18,22,26,28,31,35,39,41,43,47].map(b=>b*3),tracks:O.map(([k,pan,gain])=>({ins:k,pan,gain,...(W[k]?{text:W[k].join(" ")}:{}),...(k==="solistin"?{role:"lead"}:{}),...(k==="sopran"?{leads:[[a2*3,i2*3],[a4*3,(a4+6)*3]]}:{}),notes:T[k].sort((a,b)=>a.b-b.b||a.m-b.m)}))};
+};
+// ---- club music: bodies that vibrate, moved by the DJ layer. rep: a pattern over bars, hz: a filter setting from a frequency
+const hz=f=>+(Math.log2(f/20)/10).toFixed(3),rnd3=x=>+x.toFixed(4);
+const hits=(T,m,b0,bars,pat,v,o={})=>{const p=pat.replace(/[\s|]/g,""),st=o.st||.25,L=p.length*st;for(let b=0;b<bars*4-1e-6;b+=L)for(let k=0;k<p.length;k++){const c=p[k];if(c==="."||c==="-")continue;const x=c==="x"?1:+c/9;if(b+k*st<bars*4)T.push({b:rnd3(b0*4+b+k*st),d:o.d||.2,m,v:+(v*(.35+.65*x)).toFixed(2),...(o.w!==undefined?{w:o.w}:{})});}};
+// Glockengoa: psytrance in G minor. A bell of this shape already holds G, B flat and D, so the harmony hangs in the tower.
+SCORES.glockengoa=()=>{
+  const K=[],D=[],BA=[],AC=[],VL=[],BR=[],DI=[],GL=[],GO=[],TT=[],B=n=>n*4,up=T=>T.sort((a,b)=>a.b-b.b||a.m-b.m);
+  const kick=(a,n,v=.9)=>hits(K,36,a,n,"x...",v,{st:.25}),hat=(a,n,v)=>{hits(D,46,a,n,"..x.",v);hits(D,42,a,n,"x7.4",v*.8);},clap=(a,n,v)=>hits(D,38,a,n,"....x...",v,{w:.6}),crash=(b,v)=>D.push({b:B(b),d:.3,m:49,v});
+  const bass=(a,roots)=>roots.forEach((m,i)=>BA.push({b:B(a+i),d:4,m,v:.85,w:.85,...(i?{s:1}:{})}));
+  const g=31,G8=[g,g,g,g,g,g,g,g];
+  // acid line: a steel string with a pickup, plucked in sixteenths. The valve makes it sustain, the filter makes it squelch
+  const A1="G2 G2 G3 G2 Bb3 G2 G2 Ab2 G2 D3 G2 F3 G3 G2 Bb2 F2".split(" "),A2="G2 G2 G3 G2 Bb3 C4 Bb3 G2 G2 D3 G2 Ab3 G3 F3 D3 F2".split(" "),A3="G3 G2 Bb3 G3 D4 G2 C4 Bb3 G3 G2 F3 G3 Ab3 G2 F3 D3".split(" "),AE="G2 G2 G3 G2 Bb3 G2 G2 Eb3 G2 D3 G2 Eb3 G3 G2 Bb2 D3".split(" "),AC4="G2 G2 C4 G2 Eb3 G2 G2 Ab3 C3 D3 G2 Eb3 G3 C3 C4 D4".split(" "),AD="D3 D3 F#3 D3 A3 D3 D3 Eb3 D3 A3 D3 C4 D4 D3 F#3 A3".split(" ");
+  const acid=(a,seqs)=>seqs.forEach((q,i)=>q.forEach((n,k)=>AC.push({b:rnd3(B(a+i)+k*.25),d:.25,m:nm(n),v:k%4===2?.95:.78,w:.8})));
+  const lead=(a,v)=>{VL.push(...voice(`@${v} G4:3 ~A4:1 | ~Bb4:3 ~D5:1 | ~Eb5:3 ~D5:1 | ~Bb4:4 | ~C5:3 ~D5:1 | ~Eb5:2 ~G5:2 | ~D5:3 ~Eb5:1 | ~D5:2 ~F#5:2`,B(a)));BR.push(...voice(`@${v} D4:8 | ~Eb4:4 ~G4:4 | ~G4:8 | ~A4:4 ~F#4:4`,B(a)));};
+  const lead2=(a,v)=>{VL.push(...voice(`@${v} G5:3 ~F5:1 | ~D5:3 ~Bb4:1 | ~Eb5:3 ~F5:1 | ~G5:4 | ~Eb5:3 ~D5:1 | ~C5:2 ~Eb5:2 | ~D5:2 ~F#5:2 | ~A5:2 ~F#5:2`,B(a)));BR.push(...voice(`@${v} Bb4:4 ~D4:4 | ~G4:4 ~Bb4:4 | ~G4:8 | ~A4:4 ~D5:4`,B(a)));};
+  const bell=(b,n,v,w)=>GL.push({b:B(b),d:6,m:nm(n),v,w:w===undefined?.5:w}),gong=(a,n,pat,v)=>{for(let i=0;i<n;i++)pat.split(" ").forEach((x,k)=>{if(x!=="r")GO.push({b:rnd3(B(a+i*2)+k*.75),d:2,m:nm(x),v,w:.6});});},P1="G3 D3 r G3 Bb3 r D3 F3 r G2",P2="G3 D3 F3 G3 Bb3 D3 G3 F3 r G2";
+  // 0 the tower: bell, great gong, breath in a hollow trunk
+  bell(0,"G3",.75);bell(2,"G3",.6);bell(4,"D4",.55);bell(6,"G3",.65);TT.push({b:0,d:8,m:24,v:.5,w:.4},{b:B(7),d:4,m:26,v:.12,v2:.7,z:1,w:.5});
+  DI.push({b:B(1),d:12,m:38,v:.6,w:0,w2:1},{b:B(4),d:4,m:38,v:.7,w:1,w2:.1,s:1});for(let i=5;i<16;i++){const q=[[1,.1,.75],[.5,.8,.6],[.5,.2,.7],[.75,.9,.65],[.25,.3,.6],[.5,.9,.7],[.5,.1,.8]];let b=B(i);q.forEach(([d,w,v],k)=>{DI.push({b:rnd3(b),d,m:38,v,w,s:1});b+=d;});}
+  gong(4,2,P1,.45);
+  // 8 the kick walks in behind a closed door
+  kick(8,7.75);hits(D,42,10,6,"..5.",.5);hat(12,3,.55);gong(8,4,P1,.55);acid(8,[A1,A1,A1,A2,A1,A2,A1,A2]);TT.push({b:B(15),d:4,m:26,v:.1,v2:.75,z:1,w:.6},{b:B(15)+3,d:1,m:31,v:.8});D.push({b:B(15)+3.5,d:.25,m:38,v:.5},{b:B(15)+3.75,d:.25,m:38,v:.7});
+  // 16 first drop
+  crash(16,.8);bell(16,"G3",.8);TT.push({b:B(16),d:6,m:24,v:.55,w:.4});kick(16,15.5);bass(16,[...G8,...G8]);hat(16,16,.7);clap(20,12,.6);acid(16,[A1,A2,A1,A3,A1,A2,A1,A3,A1,A2,A3,A2,A1,A3,A2,A3]);gong(24,4,P2,.6);bell(24,"D4",.6);crash(24,.6);hits(D,51,24,8,"x.x.x.x.",.35);
+  TT.push({b:B(19)+3,d:1,m:33,v:.8},{b:B(23)+3,d:1,m:31,v:.85},{b:B(27)+3,d:1,m:33,v:.8},{b:B(31),d:4,m:26,v:.1,v2:.6,z:1,w:.6});for(let k=0;k<8;k++)D.push({b:B(31)+2+k*.25,d:.2,m:k<4?48:45,v:.45+.05*k});
+  // 32 breakdown: the strings as one wide sawtooth, gated
+  crash(32,.7);bell(32,"G3",.85);bell(34,"Eb4",.6);bell(36,"C4",.65);bell(38,"D4",.7);TT.push({b:B(32),d:8,m:24,v:.6,w:.4});lead(32,.62);lead2(40,.72);bell(40,"G3",.7);bell(42,"Eb4",.6);bell(44,"C4",.65);bell(46,"D4",.7);
+  DI.push({b:B(36),d:16,m:38,v:.55,w:.1,w2:.9});
+  // 40 climb
+  kick(40,6.75);hits(D,42,40,7,"x.x.",.4);hits(D,38,42,2,"x...",.4,{w:.6});hits(D,38,44,2,"x.x.",.5,{w:.6});hits(D,38,46,1,"xxxx",.6,{w:.6});hits(D,38,47,.5,"xxxxxxxx",.7,{st:.125,w:.6});TT.push({b:B(44),d:15,m:24,v:.08,v2:.8,z:1,w:.6},{b:B(47)+3,d:1,m:31,v:1});acid(44,[AC4,AC4,AD,AD]);
+  // 48 second drop: everything
+  crash(48,.95);bell(48,"G3",.9);TT.push({b:B(48),d:6,m:24,v:.7,w:.45});kick(48,15.75,.95);bass(48,[g,g,g,g,36,36,38,38,g,g,g,g,36,36,38,38]);hat(48,16,.75);clap(48,16,.65);hits(D,51,56,8,"x.x.x.x.",.4);acid(48,[A1,A3,AE,AE,AC4,AC4,AD,AD,A3,A2,AE,AE,AC4,AC4,AD,AD]);lead(48,.75);lead2(56,.82);gong(56,4,P2,.55);crash(56,.8);bell(56,"D4",.65);
+  TT.push({b:B(51)+3,d:1,m:33,v:.85},{b:B(55)+3,d:1,m:31,v:.9},{b:B(59)+3,d:1,m:33,v:.85},{b:B(63),d:4,m:26,v:.1,v2:.6,z:1,w:.6});for(let k=0;k<8;k++)D.push({b:B(63)+2+k*.25,d:.2,m:k<4?48:45,v:.5+.05*k});
+  // 64 the way out
+  crash(64,.7);bell(64,"G3",.75);kick(64,8);bass(64,G8);hat(64,6,.6);acid(64,[A1,A2,A1,A3,A1,A1,A1,A1]);gong(64,4,P1,.5);bell(68,"D4",.55);bell(72,"G3",.8);TT.push({b:B(72),d:10,m:24,v:.65,w:.4});bell(74,"G3",.55,.4);
+  const gate="x_x.x_x.x.x_x.x.",gate2="x.xx.xx.x.xx.xx.",on=(a,b)=>[[B(a),0],[B(b),0,0]];
+  return {name:"Glockengoa (psytrance)",bpm:142,bar:4,env:{room:"club",wet:55},mus:{style:"score"},
+    dj:{kick:0,loud:6,high:1.5,filt:0,res:.45,
+      auto:{filt:[[B(8),.52],[B(14),.3],[B(16),0],[B(40),0],[B(46),.42],[B(48),0,0],[B(66),0],[B(72),-.62],[B(72)+.01,0,0]],vol:[[B(47)+3,0],[B(47)+3.02,-3,0],[B(48),0,0]]},
+      pads:[[B(15)+2,1,"roll",.25],[B(23)+3,1,"roll",.5],[B(31)+3,1,"roll",.25],[B(47),1,"roll",.5],[B(47)+1,1,"roll",.25],[B(47)+2,1,"roll",.125],[B(55)+3,1,"roll",.25],[B(63)+2,2,"spin",2]]},
+    tracks:[
+      {ins:"clubkit",label:"Kick",pan:0,gain:.62,notes:up(K),fx:{low:3,mid:1,high:15,drive:.2}},
+      {ins:"clubkit",label:"Drums",pan:.05,gain:.34,notes:up(D),fx:{hp:hz(130),high:5,drive:.14,echo:.05,echoT:.75,fb:.3}},
+      {ins:"kontrabass",pan:0,gain:1.5,pick:1,notes:up(BA),fx:{chop:".xxx",glen:.72,cdec:.14,drive:.3,cut:hz(120),env:.42,dec:.055,res:.25,high:-6,auto:{cut:[[B(16),hz(110)],[B(32),hz(190)],[B(48),hz(130)],[B(64),hz(230)],[B(72),hz(70)]]}}},
+      {ins:"gitarre",mat:"steelstr",pan:-.12,gain:.34,pick:1,notes:up(AC),fx:{chop:"xx9.x_x7x.xx_x.x",glen:.8,drive:.34,cut:.4,res:.82,env:.4,dec:.11,grit:.18,high:5,hp:hz(170),echo:.26,echoT:.75,fb:.42,pump:.35,auto:{cut:[[B(8),hz(110)],[B(16),hz(420)],[B(24),hz(700)],[B(32),hz(1500)],[B(44),hz(200)],[B(48),hz(620)],[B(64),hz(1900)],[B(72),hz(130)]]}}},
+      {ins:"violinen",pan:.1,gain:2.5,pick:1,detune:13,notes:up(VL),fx:{high:9,chops:[[0,gate],[B(40),gate2],[B(48),gate]],glen:.82,drive:.3,cut:.6,res:.25,env:.16,dec:.12,hp:hz(230),echo:.3,echoT:.75,fb:.45,width:1.6,pump:.55,auto:{cut:[[B(32),hz(380)],[B(47),hz(7000)],[B(48),hz(3200),0],[B(64),hz(9000)]]}}},
+      {ins:"bratschen",pan:-.2,gain:2.1,pick:1,detune:13,notes:up(BR),fx:{high:8,chops:[[0,gate2],[B(40),gate],[B(48),gate2]],glen:.82,drive:.3,cut:.6,res:.25,env:.16,dec:.12,hp:hz(180),echo:.25,echoT:.5,fb:.4,width:1.6,pump:.55,auto:{cut:[[B(32),hz(300)],[B(47),hz(5000)],[B(48),hz(2400),0],[B(64),hz(7000)]]}}},
+      {ins:"didge",pan:0,gain:2.6,notes:up(DI),fx:{hp:hz(45),echo:.18,echoT:.75,fb:.5,flange:.3,width:1.3}},
+      {ins:"glocken",pan:-.1,gain:.42,notes:up(GL),fx:{hp:hz(90),echo:.12,echoT:1.5,fb:.4}},
+      {ins:"gongs",pan:.35,gain:0.07,notes:up(GO),fx:{echo:.3,echoT:.75,fb:.5,width:1.4}},
+      {ins:"tamtam",pan:.1,gain:1.0,notes:up(TT),fx:{hp:hz(50),echo:.1,echoT:.75,fb:.4}}]};
+};
+// Tiefenrausch: dubstep in F minor. Piano and bell above water, below it a section of double basses and a tuba.
+SCORES.tiefenrausch=()=>{
+  const K=[],D=[],BS=[],SU=[],TU=[],KL=[],VL=[],GL=[],TT=[],rate=[],chB=[],chT=[],B=n=>n*4,up=T=>T.sort((a,b)=>a.b-b.b||a.m-b.m);
+  // piano: broken chords and a tune that keeps falling back
+  const lh={f:"F2 C3 Ab3 C4 Ab3 C3 Ab3 C3",d:"Db2 Ab2 F3 Ab3 C4 Ab3 F3 Ab2",a:"Ab2 Eb3 C4 Eb4 C4 Ab3 Eb3 C4",e:"Eb2 Bb2 G3 Bb3 Eb4 Bb3 G3 Bb2",c:"C2 G2 E3 G3 Bb3 G3 E3 G2"},prog="f f d d a e d c".split(" ");
+  const tune="C5:1.5 Ab4:.5 G4:.5 Ab4:1.5 | F4:1 Ab4:1 C5:1 Eb5:1 | F5:1.5 Eb5:.5 Db5:.5 C5:1.5 | Ab4:3 r:1 | C5:1.5 Eb5:.5 Ab5:1 G5:1 | G5:.5 F5:.5 Eb5:1 Bb4:2 | Ab4:1 C5:1 Db5:1 F5:1 | E5:2 G5:2";
+  const piano=(a,v,n=8)=>{prog.slice(0,n).forEach((c,i)=>lh[c].split(" ").forEach((x,k)=>KL.push({b:B(a+i)+k*.5,d:k?.5:1,m:nm(x),v:+(v*(k%4?.62:.8)).toFixed(2)})));KL.push(...voice(`@${v} `+tune,B(a)).filter(x=>x.b<B(a+n)));};
+  const str="C5:4 | ~Eb5:2 ~C5:2 | ~Db5:4 | ~F5:2 ~Ab5:2 | ~Ab5:3 ~G5:1 | ~G5:2 ~Bb5:2 | ~Ab5:2 ~F5:2 | ~E5:2 ~G5:2",strings=(a,v,tr=0)=>VL.push(...voice(`@${v} `+str,B(a),{tr}));
+  const bell=(b,n,v,w)=>GL.push({b:rnd3(B(b)),d:6,m:nm(n),v,w:w===undefined?.5:w}),tam=(b,m,v,o={})=>TT.push({b:rnd3(b),d:o.d||4,m,v,w:.45,...o});
+  // half time: kick on one, snare on three
+  const beat=(a,n,o={})=>{const kp=["x.....x...x.....","x............x..","x.....x...x...x.","x..x.........x.x"];for(let i=0;i<n;i++){hits(K,36,a+i,1,kp[i%4],.95);hits(D,38,a+i,1,"........x.......",.95,{w:.7});hits(D,42,a+i,1,o.fast?"x4x4x4x4x4x4x4x4":["x.4.x.4...4.x.4.","x.4.x.44..4.x.4."][i%2],.6);if(i%2)hits(D,46,a+i,1,"..........x.....",.5);if(o.ride)hits(D,51,a+i,1,"x...x...x...x...",.4);}};
+  const crash=(b,v)=>D.push({b:rnd3(B(b)),d:.3,m:49,v}),fill=(b,n)=>{for(let k=0;k<n;k++)D.push({b:rnd3(b+k*.25),d:.2,m:k<n/2?48:45,v:.55+.35*k/n});};
+  // one bar of bass: notes (with lengths), wobbles per beat (with lengths), gate in sixteenths
+  const wob=(i,notes,rates,gate)=>{let b=B(i),q=b;for(const w of notes.split(" ")){const [n,d]=w.split(":"),m=nm(n);BS.push({b:rnd3(q),d:+d,m,v:.9,w:.95,...(BS.length&&Math.abs(BS[BS.length-1].b+BS[BS.length-1].d-q)<1e-3?{s:1}:{})});SU.push({b:rnd3(q),d:+d-.02,m:m<36?m+12:m,v:.8});q+=+d;}for(const w of rates.split(" ")){const [r,d]=w.split(":");rate.push([rnd3(b),+r,0]);b+=+d;}chB.push([B(i),gate]);};
+  const growl=(i,s,gate,tr=0)=>{TU.push(...voice("@.95 "+s,B(i),{tr}));chT.push([B(i),gate]);};
+  const X="x_______________",G1="x_______x___x_x_",G2="x_____x_........",G3="x___x_x_x___x_x_",G4="x_x_x_x_........";
+  const drop=(a,k)=>{const f=k>1;
+    wob(a,"F1:4","2:2 4:1 3:1",G1);wob(a+1,"F1:2 Ab1:1 Bb1:1",f?"6:1 3:1 4:2":"3:2 4:2",G2);growl(a+1,"r:2 F2:.5 F2:.5 Ab2:.5 C3:.5",".........x_x_x_x".replace(/^\.{9}/,"........x"));
+    wob(a+2,"F1:4","1:1 2:1 4:1 6:1",G1);wob(a+3,"Db2:1 C2:1 Bb1:1 Ab1:1",f?"3:1 3:1 6:1 8:1":"4:1 4:1 3:1 3:1",G3);
+    wob(a+4,"F1:4",f?"4:1 8:1 3:1 2:1":"2:1 3:1 4:1 6:1",G1);wob(a+5,"F1:4","4:2 4:2",G4);growl(a+5,"r:2 C3:.75 Ab2:.25 F2:.5 C3:.5","........x__xx_x_");
+    wob(a+6,"Db2:2 Ab1:2","2:1 6:1 3:2",G1);wob(a+7,"C2:2 E1:2","4:1 3:1 6:1 8:1",G3);};
+  // 0 above water
+  piano(0,.5);bell(0,"F3",.6,.35);bell(4,"Ab3",.4,.35);tam(0,24,.35,{d:8,w:.35});
+  // 8 sinking
+  piano(8,.62);strings(8,.42);bell(8,"F3",.6);bell(12,"Ab3",.5);hits(D,42,8,8,"x...4...x...4.4.",.35);hits(K,36,8,6,"x...............",.6);hits(D,38,10,6,"........x.......",.45,{w:.5});for(const [i,m]of[[8,41],[10,37],[12,44],[13,39],[14,37],[15,36]])SU.push({b:B(i),d:(i===8||i===10?8:4)-.05,m,v:.55});
+  // 16 pressure
+  hits(D,38,16,2,"x...x...",.5,{w:.6});hits(D,38,18,1,"x.x.x.x.",.6,{w:.6});hits(D,38,19,.5,"xxxxxxxx",.7,{w:.6});hits(K,36,16,2,"x...x...",.7);strings(16,.62);VL.splice(VL.findIndex(n=>n.b>=B(19)+3),99);tam(B(16),24,.08,{d:14.5,v2:.85,z:1,w:.6});bell(16,"F3",.6);KL.push(...voice("@.6 F4:1 C5:1 Ab4:1 F4:1 | G4:1 C5:1 Ab4:1 G4:1 | Ab4:.5 C5:.5 Ab4:.5 F5:.5 Ab4:.5 C5:.5 Ab4:.5 F5:.5 | G4:.5 E5:.5 G4:.5 C5:.5 r:2",B(16)));
+  bell(19.75,"C4",.8);tam(B(19)+3.25,31,.95,{d:1});
+  // 20 the drop
+  crash(20,.95);tam(B(20),24,.75,{d:6});bell(20,"F3",.8);beat(20,16);drop(20,1);drop(28,1);crash(28,.8);bell(28,"F3",.6);fill(B(27)+3,4);fill(B(35)+2,4);tam(B(23)+3.5,33,.9,{d:1});tam(B(31)+3.5,31,.9,{d:1});tam(B(35),26,.1,{d:4,v2:.7,z:1,w:.6});
+  // 36 air
+  crash(36,.6);piano(36,.6);strings(36,.6);bell(36,"F3",.75);bell(38,"Db4",.5);bell(40,"Ab3",.55);bell(42,"Db4",.5);bell(43,"C4",.6);tam(B(36),24,.5,{d:8});for(const [i,m]of[[36,41],[38,37],[40,44],[41,39],[42,37],[43,36]])SU.push({b:B(i),d:(i===36||i===38?8:4)-.05,m,v:.6});
+  // 44 pressure again, shorter
+  hits(D,38,44,2,"x...x...",.55,{w:.6});hits(D,38,46,1,"x.x.x.x.",.65,{w:.6});hits(D,38,47,.5,"xxxxxxxx",.75,{w:.6});hits(K,36,44,2,"x...x...",.75);strings(44,.72);VL.splice(VL.findIndex(n=>n.b>=B(47)+3),99);tam(B(44),24,.08,{d:14.5,v2:.9,z:1,w:.6});bell(47.75,"C4",.85);tam(B(47)+3.25,31,1,{d:1});
+  // 48 deeper
+  crash(48,1);tam(B(48),24,.85,{d:6});bell(48,"F3",.85);beat(48,8);beat(56,8,{fast:1,ride:1});drop(48,2);drop(56,2);strings(56,.85);crash(56,.9);bell(56,"F3",.7);bell(60,"Ab3",.6);fill(B(55)+2,8);fill(B(63)+3,4);tam(B(51)+3.5,33,.95,{d:1});tam(B(55),26,.1,{d:4,v2:.7,z:1,w:.6});tam(B(59)+3.5,31,.95,{d:1});
+  // 64 back up
+  crash(64,.6);bell(64,"F3",.8);tam(B(64),24,.6,{d:10,w:.35});piano(64,.5,4);KL.push({b:B(68),d:8,m:nm("F2"),v:.4},{b:B(68)+.03,d:8,m:nm("C4"),v:.35},{b:B(68)+.06,d:8,m:nm("Ab4"),v:.4},{b:B(68)+.1,d:8,m:nm("C5"),v:.42});bell(68,"F3",.5,.3);
+  const T=t=>up(t);
+  return {name:"Tiefenrausch (dubstep)",bpm:140,bar:4,env:{room:"saal",wet:85},mus:{style:"score"},
+    dj:{kick:0,loud:6,res:.4,low:1.5,high:1,
+      auto:{filt:[[0,-.18],[B(8),-.08],[B(16),0],[B(19)+2,.5],[B(20),0,0],[B(44),0],[B(47)+2,.52],[B(48),0,0]],vol:[[B(19)+3,0],[B(19)+3.02,-2,0],[B(20),0,0],[B(47)+3,0],[B(47)+3.02,-2,0],[B(48),0,0]]},
+      pads:[[B(19)+2,1,"roll",.125],[B(27)+3.5,.5,"roll",.125],[B(35)+2,2,"brake",1.6],[B(47)+2,.5,"roll",.25],[B(47)+2.5,.5,"roll",.125],[B(51)+3,1,"scratch",[[0,1],[.25,-1.6],[.5,1.8],[.75,-1.8],[1,1.4]]],[B(59)+3.5,.5,"roll",.125],[B(63)+2,2,"brake",1.8]]},
+    tracks:[
+      {ins:"clubkit",label:"Kick",pan:0,gain:.7,room:.1,notes:T(K),fx:{low:4,mid:1,high:14,drive:.22}},
+      {ins:"clubkit",label:"Drums",pan:0,gain:.4,room:.35,notes:T(D),fx:{hp:hz(110),low:3,high:7,drive:.24}},
+      {ins:"baesse",label:"Wobble basses",pan:0,gain:.84,room:.05,pick:1,detune:11,notes:T(BS),fx:{chops:chB,glen:.92,low:-4,mid:7,drive:.62,cut:hz(75),wob:.86,shape:.25,res:.62,grit:.5,talk:.35,vow:.2,wvow:.45,hp:hz(85),high:16,flange:.22,pump:.7,plen:.6,width:1.4,auto:{rate,talk:[[B(20),.15],[B(28),.5,0],[B(48),.6,0],[B(56),.45,0]],cut:[[B(20),hz(70)],[B(36),hz(95)],[B(48),hz(90),0],[B(64),hz(140)]]}}},
+      {ins:"pedal",label:"Sub (organ pedal)",pan:0,gain:1.9,room:.05,stops:["sub16"],notes:T(SU),fx:{cut:hz(140),chops:[[0,"x_______________"],...chB.map(c=>[...c]),[B(36),"x_______________"]].sort((a,b)=>a[0]-b[0]),glen:.98,pump:.75,plen:.6,drive:.1}},
+      {ins:"btuba",label:"Growling tuba",pan:0,gain:1.15,room:.12,notes:T(TU),fx:{chops:chT,glen:.85,drive:.6,cut:hz(300),wob:.5,rate:3,shape:.6,res:.45,talk:.85,vow:.15,wvow:.75,grit:.45,crush:.2,hp:hz(120),high:4,pump:.4,echo:.08,echoT:.75,fb:.3,width:1.2}},
+      {ins:"klavier",pan:-.08,gain:.42,mus:{style:"dreamer",free:0},notes:T(KL),fx:{echo:.14,echoT:.75,fb:.35,hp:hz(60)}},
+      {ins:"violinen",pan:.12,gain:.72,mus:{style:"singer",free:0},notes:T(VL),fx:{hp:hz(180),echo:.15,echoT:.75,fb:.35,width:1.4,pump:.3}},
+      {ins:"glocken",pan:-.15,gain:.4,notes:T(GL),fx:{hp:hz(90)}},
+      {ins:"tamtam",pan:.12,gain:1,notes:T(TT),fx:{hp:hz(45),echo:.08,echoT:.75,fb:.3}}]};
 };
 function readMidi(buf){
   const d=new DataView(buf);let p=0;const str=n=>{let s="";while(n--)s+=String.fromCharCode(d.getUint8(p++));return s;},u32=()=>{p+=4;return d.getUint32(p-4);},u16=()=>{p+=2;return d.getUint16(p-2);};
@@ -574,4 +679,4 @@ function readMidi(buf){
 const MUS={stille:{style:"singer"},augustin:{style:"dancer"},marsch:{style:"dancer",clean:.96},schneefrei:{style:"dancer",free:.05,warm:.4,connect:.4},jingle:{style:"virtuoso",free:.35},hoelzer:{style:"noble",free:.2,contrast:.4},almrausch:{style:"dancer",warm:.5,connect:.4},montagem:{style:"dancer",free:0,contrast:.3},lichter:{style:"singer"}};
 for(const k in MUS){const f=SCORES[k];SCORES[k]=()=>({mus:{...MUS[k]},...f()});}
 // the list on the page
-const SHELF=[["Symphonic",["heilige","ros","wtk","stille","lichter"]],["Folk, dance and jazz",["manfred","schneefrei","jingle","almrausch","augustin","marsch","montagem"]],["Cursed",["hoelzer"]]];
+const SHELF=[["Club",["glockengoa","tiefenrausch"]],["Symphonic",["heilige","ros","wtk","stille","lichter"]],["Folk, dance and jazz",["manfred","schneefrei","jingle","almrausch","augustin","marsch","montagem"]],["Cursed",["hoelzer"]]];

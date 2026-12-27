@@ -1,8 +1,8 @@
 // The room. Seats on the stage, first reflections from the geometry of a box-shaped hall (image sources), late reverberation from volume, absorption and air.
 const ROOMS={saal:{name:"Concert hall",V:16300,S:4240,box:[19,49,17.5],w:.12,fl:.45,a:[.25,.27,.29,.29,.29,.29],r:8.5},stube:{name:"Wirtshaus parlour",V:220,S:240,box:[8,9.5,2.9],w:.22,fl:.3,a:[.12,.16,.2,.24,.28,.32],r:4},heim:{name:"Rehearsal hall",V:900,S:620,box:[14,16,4],w:.28,fl:.3,a:[.15,.2,.28,.33,.36,.4],r:6},
-  kirche:{name:"Baroque church",V:9500,S:3900,box:[20,36,13.2],w:.08,fl:.2,a:[.07,.08,.09,.1,.12,.15],r:10},zelt:{name:"Beer tent",V:9000,S:3600,box:[30,50,6],w:.5,fl:.5,a:[.35,.4,.45,.5,.55,.6],r:12},open:{name:"Open air"}};
+  kirche:{name:"Baroque church",V:9500,S:3900,box:[20,36,13.2],w:.08,fl:.2,a:[.07,.08,.09,.1,.12,.15],r:10},club:{name:"Cellar club",V:900,S:760,box:[16,18,3.6],w:.45,fl:.35,a:[.22,.3,.42,.55,.6,.65],r:7},zelt:{name:"Beer tent",V:9000,S:3600,box:[30,50,6],w:.5,fl:.5,a:[.35,.4,.45,.5,.55,.6],r:12},open:{name:"Open air"}};
 // metres behind the front of the stage, unless the player carries an own "dep"
-const DEPTH={violinen:2.5,violine:2,bratschen:4.5,bratsche:3,celli:3,cello:2.5,baesse:7,kontrabass:6,gitarre:2.5,harfe:5.5,hackbrett:3,floete:7,blockfloete:5,oboe:7,klarinette:8.5,fagott:8.5,trompete:11,waldhorn:9.5,fluegel:9.5,tenorhorn:10,bariton:10.5,ftuba:11,btuba:11,didge:4,pauken:12.5,schlagwerk:11,glockenspiel:10,xylophon:10,vibraphon:10,marimba:9,klavier:3,orgel:14,pedal:14.5,sopran:9.5,alt:9.5,tenor:11,chorbass:11,kinder:8,solistin:2,solist:2};
+const DEPTH={violinen:2.5,violine:2,bratschen:4.5,bratsche:3,celli:3,cello:2.5,baesse:7,kontrabass:6,gitarre:2.5,harfe:5.5,hackbrett:3,floete:7,blockfloete:5,oboe:7,klarinette:8.5,fagott:8.5,trompete:11,waldhorn:9.5,fluegel:9.5,tenorhorn:10,bariton:10.5,ftuba:11,btuba:11,didge:4,pauken:12.5,schlagwerk:11,clubkit:4,glocken:13,gongs:9,tamtam:10,glockenspiel:10,xylophon:10,vibraphon:10,marimba:9,klavier:3,orgel:14,pedal:14.5,sopran:9.5,alt:9.5,tenor:11,chorbass:11,kinder:8,solistin:2,solist:2};
 const depthOf=t=>typeof t.dep==="number"?t.dep:DEPTH[t.ins]===undefined?5:DEPTH[t.ins],zoneOf=t=>(depthOf(t)<6.2?0:3)+(t.pan<-.27?0:t.pan>.27?2:1);
 const ZONES=[[-.6,3.2],[0,3.2],[.6,3.2],[-.55,9.5],[0,9.5],[.55,9.5]];
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -20,5 +20,5 @@ function lateIR(R,air,sr){if(!R.V)return {b:[new Float32Array(16),new Float32Arr
       for(let n=st;n<N;n++){const x=(R1()*2-1)*1.732,y=b0*(x-x2)-a1*y1-a2*y2,u=(n-st)/(sr*ramp);x2=x1;x1=x;y2=y1;y1=y;o[n]+=y*g*env*nrm*(u<1?u*u*(3-2*u):1);env*=k;}});b.push(o);}
   return {b,t60:T[3]};}
 // far players excite the hall as much as near ones, but their direct sound is weaker: more hall for the back of the stage
-const sendOf=t=>Math.pow((depthOf(t)+5)/12,.6),EARLY=.75,LATE=.52;
-if(typeof module!=="undefined")module.exports={ROOMS,DEPTH,depthOf,zoneOf,ZONES,earlyIR,lateIR,sendOf,bands,EARLY,LATE};
+const roomOf=t=>typeof t.room==="number"?t.room:1,sendOf=t=>roomOf(t)*Math.pow((depthOf(t)+5)/12,.6),EARLY=.75,LATE=.52;
+if(typeof module!=="undefined")module.exports={ROOMS,DEPTH,depthOf,zoneOf,ZONES,earlyIR,lateIR,sendOf,roomOf,bands,EARLY,LATE};
